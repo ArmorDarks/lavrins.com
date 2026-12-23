@@ -30,8 +30,13 @@ results
 node_modules
 npm-debug.log
 
-## Build folder
+## Build folders
 build
+dist
+.astro
+
+## Results of scripts/parity
+.parity
 
 ## JSPM
 jspm_packages
