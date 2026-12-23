@@ -31,15 +31,8 @@ node_modules
 npm-debug.log
 
 ## Build folders
-build
 dist
 .astro
 
 ## Results of scripts/parity
 .parity
-
-## JSPM
-jspm_packages
-
-## Temporary folder
-temp
