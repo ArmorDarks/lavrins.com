@@ -1,0 +1,26 @@
+---
+import { SITE } from '../data/site'
+
+/**
+ * @todo Remove Google Analytics. The ID is of the old Universal Analytics type (`UA-`), which Google replaced with GA4.
+ *       Remove this snippet, `SITE.googleAnalyticsId`, and `window.ga` with its calls in `scripts/analytics/utils.ts`.
+ */
+const googleAnalytics = `!function(e,a,t,n,g,c){e.GoogleAnalyticsObject=n,e.ga||(e.ga=function(){(e.ga.q=e.ga.q||[]).push(arguments)}),e.ga.l=+new Date,g=a.createElement(t),c=a.getElementsByTagName(t)[0],g.src="https://www.google-analytics.com/analytics.js",c.parentNode.insertBefore(g,c)}(window,document,"script","ga"),ga("create","${SITE.googleAnalyticsId}"),ga("send","pageview")`
+
+/**
+ * @todo Remove Yandex Metrika. Remove this snippet, its `<noscript>` image below, `SITE.yandexMetrikaId`, and
+ *       `YANDEX_COUNTER` with its calls in `scripts/analytics/utils.ts`.
+ *
+ *       Whichever of the two goes last also takes this component, the whole `scripts/analytics/`, and the
+ *       `js-metrica-*` classes in components.
+ */
+const yandexMetrika = `!function(e,t,a){(t[a]=t[a]||[]).push(function(){try{t.yaCounter${SITE.yandexMetrikaId}=new Ya.Metrika({id:${SITE.yandexMetrikaId},clickmap:!0,trackLinks:!0,accurateTrackBounce:!0,webvisor:!0,trackHash:!0})}catch(e){}});var c=e.getElementsByTagName("script")[0],n=e.createElement("script"),r=function(){c.parentNode.insertBefore(n,c)};n.type="text/javascript",n.async=!0,n.src="https://mc.yandex.ru/metrika/watch.js","[object Opera]"==t.opera?e.addEventListener("DOMContentLoaded",r,!1):r()}(document,window,"yandex_metrika_callbacks")`
+---
+
+<script is:inline set:html={googleAnalytics}></script>
+<script is:inline set:html={yandexMetrika}></script>
+<noscript>
+  <div>
+    <img src={`https://mc.yandex.ru/watch/${SITE.yandexMetrikaId}`} style="position: absolute; left: -9999px" alt="">
+  </div>
+</noscript>

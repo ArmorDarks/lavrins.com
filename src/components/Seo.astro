@@ -1,0 +1,51 @@
+---
+import { SITE, SOCIAL } from '../data/site'
+
+interface Props {
+  title: string
+  description: string
+  /** Path of the page, starting with a slash */
+  path: string
+}
+
+const { title, description, path } = Astro.props
+
+const url = SITE.homepage + path
+---
+
+<title>{title}</title>
+<meta name="description" content={description}>
+
+{/* RDFa */}
+<meta typeof="WebSite" resource="#this-website">
+<meta about="#this-website" property="name" content={SITE.name}>
+<link about="#this-website" property="url" href={SITE.homepage}>
+<meta typeof="Person" resource="#this">
+<meta about="#this" property="name" content={SITE.name}>
+<link about="#this" property="url" href={`${SITE.homepage}/`}>
+{Object.values(SOCIAL).map((social) => <link about="#this" property="sameAs" href={social.url}>)}
+
+{/* Open Graph */}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content={SITE.name}>
+<meta property="og:url" content={url}>
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:image" content={SITE.homepage + SOCIAL.facebook.image}>
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="en_US">
+
+{/* Twitter Card */}
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content={SOCIAL.twitter.handle}>
+<meta name="twitter:creator" content={SOCIAL.twitter.handle}>
+<meta name="twitter:url" content={url}>
+<meta name="twitter:title" content={title}>
+<meta name="twitter:description" content={description}>
+<meta name="twitter:image" content={SITE.homepage + SOCIAL.twitter.image}>
+<meta name="twitter:image:alt" content={title}>
+
+<link rel="alternate" hreflang="en-US" href={url}>
+<link rel="alternate" hreflang="en" href={url}>
+<link rel="canonical" href={url}>
+<link rel="author" href="/humans.txt">
