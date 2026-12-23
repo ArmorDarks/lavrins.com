@@ -6,12 +6,12 @@ This file provides guidance to AI coding agents when working with code in this r
 
 Source of https://lavrins.com, a personal website. It's a static site built with Astro, React, TypeScript and Sass: a main page, a 404 page and one standalone page. There is no backend. React only renders HTML at build time and never reaches the browser.
 
-- **This repository is public**, and so is the image submodule in `public/assets`. Never put private or work-related information into code, docs, commits or PR text.
+- **This repository is public.** Never put private or work-related information into code, docs, commits or PR text.
 - **Merging to `master` deploys to production.** There is no staging, so everything has to be verified before the merge.
 
 ## Development Commands
 
-Use the Node.js version from `.nvmrc`. Images live in a Git submodule, so clone with `--recurse-submodules` or run `git submodule update --init`.
+Use the Node.js version from `.nvmrc`.
 
 ```bash
 npm ci               # Install dependencies
@@ -260,7 +260,6 @@ Keep one term per concept everywhere: data key, component prop, CSS class, analy
 | `src/styles/`     | Global styles                                                                    |
 | `src/data/`       | Typed content: site details, social links, works, icons                          |
 | `public/`         | Files served as is. Their paths are public URLs, so moving one breaks links      |
-| `public/assets/`  | Git submodule with images. It's a separate repository: change images there first |
 | `scripts/parity/` | Scripts comparing two builds                                                     |
 | `tests/`          | Tests of the build                                                               |
 
