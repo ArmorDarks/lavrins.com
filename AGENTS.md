@@ -4,7 +4,7 @@ This file provides guidance to AI coding agents when working with code in this r
 
 ## Project Overview
 
-Source of https://lavrins.com, a personal website. It's a static site built with Astro, TypeScript and Sass: a main page, a 404 page and one standalone page. There is no backend.
+Source of https://lavrins.com, a personal website. It's a static site built with Astro, React, TypeScript and Sass: a main page, a 404 page and one standalone page. There is no backend. React only renders HTML at build time and never reaches the browser.
 
 - **This repository is public**, and so is the image submodule in `public/assets`. Never put private or work-related information into code, docs, commits or PR text.
 - **Merging to `master` deploys to production.** There is no staging, so everything has to be verified before the merge.
@@ -18,7 +18,7 @@ npm ci               # Install dependencies
 npm run dev          # Development server
 npm run build        # Production build into dist/
 npm run preview      # Serve dist/
-npm run check:types  # Type check .ts and .astro files
+npm run check:types  # Type check .ts, .tsx and .astro files
 npm test             # Type check, build, then run Vitest on the build
 npx vitest run       # Only Vitest, on the existing dist/
 ```
@@ -144,6 +144,12 @@ Keep one term per concept everywhere: data key, component prop, CSS class, analy
 
 ### Components
 
+- **`.tsx` for components, `.astro` for pages and layouts** - Everything visible is a React component. Astro files hold only what React can't: routes, the document shell, head tags (`Seo`) and inline snippets (`Analytics`).
+- **Function components with typed props** - Write `export const WorkCard = ({ title, image }: WorkCardProps) => …` with an `interface WorkCardProps` above it. To accept native attributes, extend `ComponentProps<'a'>` instead of listing them.
+- **No `client:*` directives** - Components render once, at build time, so state, effects and event handlers do nothing. Browser behavior goes to `src/scripts/`. Scripts must not import components, because that would ship React to visitors; code shared by both lives in the script.
+- **Compose in React, not in Astro** - Children passed from an `.astro` file to a React component get wrapped into an extra `<astro-static-slot>` element, which breaks layout. Make a component for the whole block instead, like `Works`.
+- **Spaces between inline elements** - JSX drops line breaks between elements. Where the space is visible, add it explicitly with `{' '}`.
+- **Wrap `<img>` into `<picture>`** - Otherwise React adds a preload link for every image.
 - **Do not leak external details into component properties** - Components should not know _why_ they're in a certain state, only _that_ they are. Prefer generic prop names (`isLarge`) over names of the place that uses the component (`isInFooter`). This improves reusability and reduces coupling.
 
 ### Accessibility
@@ -152,6 +158,12 @@ Keep one term per concept everywhere: data key, component prop, CSS class, analy
 - `aria-label` on elements without text (icon buttons)
 - `:focus-visible` for keyboard-only focus outlines
 - Everything that works on hover also has to work on keyboard focus
+
+### Styling
+
+- Styles of a component belong to its own SCSS module, `<Component>.module.scss`, next to the component. The module has everything the component needs, so that it can be read and changed without looking elsewhere.
+- Repeating a few declarations in several modules is fine. Extract only what is important and has to stay the same everywhere, like brand colors, breakpoints or the spacing unit, not everything that happens to look alike.
+- `src/styles/style.scss` is temporary. It's the compiled stylesheet of the previous version of the site, and it's going to be split into modules. Don't add to it or clean it up in passing. Until the split, components use its global classes.
 
 ### SCSS Guidelines
 
@@ -194,7 +206,7 @@ Keep one term per concept everywhere: data key, component prop, CSS class, analy
 ## Testing
 
 - Vitest checks the finished build in `dist/`: which URLs exist and what crawlers and browsers get from them. How pages look is covered by the parity scripts.
-- Test each decision where it is made, once. Do not test that Astro rendered a prop, that a library does its own job, or that a constant equals its literal.
+- Test each decision where it is made, once. Do not test that React or Astro rendered a prop, that a library does its own job, or that a constant equals its literal.
 - A mock must be exactly as strict as the API it replaces: if the real call returns `null` or throws on unknown input, so does the mock. A permissive mock hides the bug it was meant to catch.
 
 ## Git & PR Workflow
@@ -242,6 +254,10 @@ Keep one term per concept everywhere: data key, component prop, CSS class, analy
 | Directory         | Purpose                                                                          |
 | ----------------- | -------------------------------------------------------------------------------- |
 | `src/pages/`      | Routes, including the `/sitemap.xml` endpoint                                    |
+| `src/layouts/`    | The document shell shared by pages                                               |
+| `src/components/` | React components, plus `Seo` and `Analytics`                                     |
+| `src/scripts/`    | Code that runs in the browser                                                    |
+| `src/styles/`     | Global styles                                                                    |
 | `src/data/`       | Typed content: site details, social links, works, icons                          |
 | `public/`         | Files served as is. Their paths are public URLs, so moving one breaks links      |
 | `public/assets/`  | Git submodule with images. It's a separate repository: change images there first |
@@ -251,13 +267,14 @@ Keep one term per concept everywhere: data key, component prop, CSS class, analy
 ### Where Code Lives
 
 - **Group by purpose** - A folder holds one feature or concept, and files belonging to one component sit next to it rather than in folders sorted by kind.
-- **One named thing per file** - A file is named after the one thing it holds or the role it plays. A lone helper, constant, or type doesn't get a file of its own.
+- **One named thing per file** - A file is named after the one thing it holds or the role it plays: `<Component>.tsx`, `<Component>.module.scss`. A lone helper, constant, or type doesn't get a file of its own.
 - **Code lives with what it's about** - A helper, constant, or type that only one file uses stays in that file. Code several files share sits at the narrowest scope that holds them.
 
 ### Things to Know
 
-- **Keep Astro's default `compressHTML: 'jsx'`.** With `true`, whitespace in the source becomes whitespace between inline elements, so merely reformatting a file moves pixels.
+- **Keep Astro's default `compressHTML: 'jsx'`.** With `true`, in `.astro` files whitespace in the source becomes whitespace between inline elements, so merely reformatting a file moves pixels.
 - **Keep `sass-embedded` on 1.x** while Vite's peer dependency requires it. 2.x fails to install.
+- **`astro.config.mjs` registers React without its browser part**, to keep the React runtime out of the build. A `client:*` directive would silently render a broken component, and a test catches it.
 - **`/sitemap.xml` is an endpoint**, because `@astrojs/sitemap` writes `sitemap-index.xml` instead, and the URL must not change.
 - **Type checks need `--runExternalCode`**, because TypeScript reads `.astro` files through a content mapper from `node_modules`. It's set up in `contentMappers` of `tsconfig.json`.
 - **`public/.htaccess` never reaches the server**: the CI artifact skips hidden files. Changing it changes nothing in production.
