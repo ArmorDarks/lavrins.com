@@ -88,7 +88,10 @@ ul {
 
 a {
   text-decoration: underline;
-  transition: all 1.5s cubic-bezier(0.245, 0.835, 0.675, 0.38);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: all 1.5s cubic-bezier(0.245, 0.835, 0.675, 0.38);
+  }
 
   &:hover,
   &:focus {
