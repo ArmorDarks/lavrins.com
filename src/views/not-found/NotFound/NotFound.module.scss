@@ -1,0 +1,34 @@
+@use '../../../styles/tokens' as *;
+
+.content {
+  text-align: center;
+}
+
+.title {
+  color: $strongTextColor;
+  font-size: 96px;
+  line-height: 1.275;
+  letter-spacing: 0.25em;
+}
+
+.heading {
+  margin-bottom: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.accent {
+  @include primary-text;
+}
+
+.text {
+  margin-top: $space * 2;
+  font-size: 24px;
+  font-weight: 100;
+  line-height: 1.275;
+}
+
+.action {
+  margin-top: $space * 2;
+  margin-bottom: 0;
+}
