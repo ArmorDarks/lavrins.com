@@ -6,7 +6,11 @@ import { SITE } from '../data/site'
 import Base from '../layouts/Base.astro'
 ---
 
-<Base title="Sergii Lavrin — Design & Software Development" description={SITE.description} path="/">
+<Base
+  title="Sergii Lavrin — Design & Software Development"
+  description={SITE.description}
+  path="/"
+>
   <Hero slot="header" />
   <Works />
   <Fragment slot="footer">

@@ -251,17 +251,17 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 
 ### Key Directories
 
-| Directory         | Purpose                                                                          |
-| ----------------- | -------------------------------------------------------------------------------- |
-| `src/pages/`      | Routes, including the `/sitemap.xml` endpoint                                    |
-| `src/layouts/`    | The document shell shared by pages                                               |
-| `src/components/` | React components with their browser scripts, and `Seo`                            |
-| `src/styles/`     | Global styles                                                                    |
-| `src/utils/`      | Helpers without knowledge of the site, a file per subject                        |
-| `src/data/`       | Typed content: site details, social links, works, icons                          |
-| `public/`         | Files served as is. Their paths are public URLs, so moving one breaks links      |
-| `scripts/parity/` | Scripts comparing two builds                                                     |
-| `tests/`          | Tests of the build                                                               |
+| Directory         | Purpose                                                                     |
+| ----------------- | --------------------------------------------------------------------------- |
+| `src/pages/`      | Routes, including the `/sitemap.xml` endpoint                               |
+| `src/layouts/`    | The document shell shared by pages                                          |
+| `src/components/` | React components with their browser scripts, and `Seo`                      |
+| `src/styles/`     | Global styles                                                               |
+| `src/utils/`      | Helpers without knowledge of the site, a file per subject                   |
+| `src/data/`       | Typed content: site details, social links, works, icons                     |
+| `public/`         | Files served as is. Their paths are public URLs, so moving one breaks links |
+| `scripts/parity/` | Scripts comparing two builds                                                |
+| `tests/`          | Tests of the build                                                          |
 
 ### Where Code Lives
 

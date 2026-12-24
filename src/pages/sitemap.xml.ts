@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro'
+
 import { SITE } from '../data/site'
 
 /** Written by hand, because `@astrojs/sitemap` can't output a single `/sitemap.xml` */

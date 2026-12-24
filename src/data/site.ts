@@ -1,6 +1,7 @@
 export const SITE = {
   name: 'Sergii Lavrin',
-  description: 'Personal website of Sergii Lavrin, a Product Designer & Software Developer',
+  description:
+    'Personal website of Sergii Lavrin, a Product Designer & Software Developer',
   homepage: 'https://lavrins.com',
   themeColor: '#141616',
 } as const

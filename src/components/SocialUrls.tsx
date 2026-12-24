@@ -1,4 +1,5 @@
 import { Fragment } from 'react'
+
 import { SOCIAL } from '../data/site'
 import { Icon } from './Icon'
 
@@ -25,8 +26,7 @@ export const SocialUrls = () => (
             </span>
           </a>
         </li>
-        {/* JSX drops line breaks, but the space between inline blocks is a part of the design */}
-        {' '}
+        {/* JSX drops line breaks, but the space between inline blocks is a part of the design */}{' '}
       </Fragment>
     ))}
   </ul>
