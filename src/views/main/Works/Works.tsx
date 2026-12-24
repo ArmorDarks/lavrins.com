@@ -6,11 +6,7 @@ import { Section } from '../../../components/Section/Section'
 import { WorkCard } from '../WorkCard/WorkCard'
 
 export const Works = () => (
-  <Section
-    minHeight="100vh"
-    className="h-padding-bottom+"
-    contentClassName="h-1/1"
-  >
+  <Section minHeight="100vh" hasLargePaddingBottom isContentStretched>
     <div className="h-childs-space-top">
       {WORKS.map(({ title, image }) => (
         <WorkCard key={image} title={title} image={image} />

@@ -4,8 +4,9 @@ export const Hero = () => (
   <Section
     as="header"
     minHeight="90vh"
-    className="h-flex h-flex-y--center h-padding-top+"
-    contentClassName="h-padding-sides- h-padding-sides+@tablet h-margin-bottom h-1/1"
+    hasLargePaddingTop
+    isContentStretched
+    contentClassName="h-padding-sides- h-padding-sides+@tablet h-margin-bottom"
   >
     <h1 className="h-extra-h++ h-text--tracked07 h-font-weight--lighter">
       Sergii <span className="h-color--primary">Lavrin</span>
