@@ -18,61 +18,6 @@
 .Main p:last-child {
   margin-bottom: 0;
 }
-.Work-card {
-  position: relative;
-  height: 600px;
-  overflow: hidden;
-  text-align: center;
-  border-radius: 2px;
-  -webkit-box-shadow: 0 10px 12px rgba(0, 0, 0, 0.15);
-  box-shadow: 0 10px 12px rgba(0, 0, 0, 0.15);
-}
-.Work-card:after,
-.Work-card:before {
-  -webkit-transition: all 0.3s ease;
-  transition: all 0.3s ease;
-  content: "";
-  display: block;
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  right: 0;
-}
-.Work-card:after {
-  background-color: rgba(22, 28, 46, 0.24);
-}
-.Work-card:before {
-  opacity: 0.5;
-  background-image:
-    -webkit-gradient(
-      linear,
-      left top,
-      left bottom,
-      color-stop(73.48%, rgba(20, 20, 20, 0)),
-      to(rgba(16, 16, 16, 0.86))
-    ),
-    -webkit-gradient(linear, left top, left bottom, from(transparent), to(#000));
-  background-image:
-    linear-gradient(
-      180deg,
-      rgba(20, 20, 20, 0) 73.48%,
-      rgba(16, 16, 16, 0.86) 100%
-    ),
-    linear-gradient(180deg, transparent 0%, #000 100%);
-}
-.Work-card:focus:after,
-.Work-card:hover:after {
-  opacity: 0;
-}
-@supports ((-o-object-fit: cover) or (object-fit: cover)) {
-  .Work-card__image {
-    -o-object-fit: cover;
-    object-fit: cover;
-    width: 100%;
-    height: 100%;
-  }
-}
 .Footer {
   background-color: rgba(0, 0, 0, 0.25);
 }

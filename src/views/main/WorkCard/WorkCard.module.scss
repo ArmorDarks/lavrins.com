@@ -1,0 +1,45 @@
+.root {
+  position: relative;
+  height: 600px;
+  overflow: hidden;
+  text-align: center; // For the text of an image which failed to load
+  border-radius: 2px;
+  box-shadow: 0 10px 12px rgb(0 0 0 / 15%);
+
+  // Two layers over the image. The tint disappears on hover
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    display: block;
+    transition: all 0.3s ease;
+  }
+
+  &::before {
+    background-image:
+      linear-gradient(
+        180deg,
+        rgb(20 20 20 / 0%) 73.48%,
+        rgb(16 16 16 / 86%) 100%
+      ),
+      linear-gradient(180deg, transparent 0%, #000 100%);
+    opacity: 0.5;
+  }
+
+  &::after {
+    background-color: rgb(22 28 46 / 24%);
+  }
+
+  &:hover::after,
+  &:focus::after {
+    opacity: 0;
+  }
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
