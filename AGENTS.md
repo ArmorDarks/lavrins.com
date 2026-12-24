@@ -44,7 +44,7 @@ node scripts/parity/html.ts <baseDir> dist         # Parsed HTML, including the 
 node scripts/parity/behavior.ts dist               # The email link by mouse, touch, keyboard and in print. Checks a single build
 ```
 
-- Given two builds of Storybook, `visual.ts` compares stories instead of pages. CI keeps its build as the `storybook` artifact.
+- Given two builds of Storybook, `visual.ts` compares stories instead of pages. CI keeps its build as the `storybook` artifact. It lists added stories, but only missing and different ones fail.
 - The bar is 0 different pixels. Don't raise the threshold or drop a page or a width to pass.
 - Don't use the live HTML as the base: the CDN rewrites email links in it.
 - The scripts use Chromium, block web fonts and don't cover hover or focus. Check those by hand, also in Safari and Firefox.
@@ -54,7 +54,7 @@ node scripts/parity/behavior.ts dist               # The email link by mouse, to
 ### Always Do
 
 - Read files before modifying them - understand existing code first
-- Use `zod` for runtime validation of unknown input. Nothing in the project decodes unknown input today, so it isn't installed. Add it with the first real use, not earlier
+- Use `zod` for runtime validation of unknown input, including files which other tools generate, like the index of Storybook in `visual.ts`
 - Mark temporary solutions with `@todo` comments explaining why
 - Add a comment explaining the reason for every `preventDefault()` or `stopPropagation()` call
 

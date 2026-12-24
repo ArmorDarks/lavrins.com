@@ -40,7 +40,9 @@ export const serve = async (dir: string) => {
   const root = fs.realpathSync(dir)
 
   const server = http.createServer((request, response) => {
-    const refuse = (status: number) => response.writeHead(status).end()
+    const refuse = (status: number) => {
+      response.writeHead(status).end()
+    }
     const pathname = parsePathname(request)
 
     if (pathname === null) return refuse(400)
