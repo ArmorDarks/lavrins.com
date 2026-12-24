@@ -4,7 +4,7 @@
     "jsx": "react-jsx",
     "jsxImportSource": "react"
   },
-  "include": ["src", "tests", ".astro/types.d.ts"],
+  "include": ["astro.config.ts", "src", "tests", ".astro/types.d.ts"],
   "contentMappers": [
     {
       "package": "@astrojs/ts-content-mapper",

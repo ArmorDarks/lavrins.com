@@ -1,4 +1,5 @@
 import react from '@astrojs/react'
+import type { AstroIntegration } from 'astro'
 import { defineConfig } from 'astro/config'
 import { SITE } from './src/data/site.ts'
 
@@ -6,7 +7,7 @@ import { SITE } from './src/data/site.ts'
  * React without its browser part. All components render at build time, but the integration would still put the 220 KB
  * React runtime into the build. `client:*` directives can't work without it, and a test checks that none are used.
  */
-const buildTimeReact = () => {
+const buildTimeReact = (): AstroIntegration => {
   const integration = react()
 
   return {
@@ -14,9 +15,9 @@ const buildTimeReact = () => {
     hooks: {
       ...integration.hooks,
       'astro:config:setup': (options) =>
-        integration.hooks['astro:config:setup']({
+        integration.hooks['astro:config:setup']?.({
           ...options,
-          addRenderer: ({ name, serverEntrypoint }) => options.addRenderer({ name, serverEntrypoint }),
+          addRenderer: ({ clientEntrypoint: _, ...renderer }) => options.addRenderer(renderer),
         }),
     },
   }
