@@ -48,7 +48,13 @@ Check it with `npm run storybook`, including hover and keyboard focus.
 1. Create `src/pages/<name>.astro` with the `Base` layout, a title and a description, like [`404.astro`](src/pages/404.astro). The page needs one `<h1>`.
 2. Put its components into `src/views/<name>/`.
 
-The URL is `/<name>/`, with a slash at the end, also in links to the page. The canonical URL and the sitemap follow from the name of the file. If the page has the `Email` component, copy its `<script>` from [`index.astro`](src/pages/index.astro) and run `npm run test:email`.
+The URL is `/<name>/`, with a slash at the end, also in links to the page. The canonical URL and the sitemap follow from the name of the file. If the page has the `Email` component, copy its `<script>` from [`index.astro`](src/pages/index.astro) and test the link in a browser. The test checks the finished build, so make a fresh one first:
+
+```bash
+npx playwright install chromium # Once
+npm run build
+npm run test:email
+```
 
 ## Deployment
 
