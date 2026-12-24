@@ -1,6 +1,6 @@
-import { CONTACTS } from '../../data/site'
+import { CONTACTS } from '../../../data/site'
 import { Email } from '../Email/Email'
-import { Section } from '../Section/Section'
+import { Section } from '../../../components/Section/Section'
 import { SocialUrls } from '../SocialUrls/SocialUrls'
 
 export const Footer = () => (

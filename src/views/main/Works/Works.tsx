@@ -1,8 +1,8 @@
-import { SOCIAL } from '../../data/site'
+import { SOCIAL } from '../../../data/site'
 import { WORKS } from './Works.data'
-import { Button } from '../Button/Button'
-import { Icon } from '../Icon/Icon'
-import { Section } from '../Section/Section'
+import { Button } from '../../../components/Button/Button'
+import { Icon } from '../../../components/Icon/Icon'
+import { Section } from '../../../components/Section/Section'
 import { WorkCard } from '../WorkCard/WorkCard'
 
 export const Works = () => (

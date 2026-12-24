@@ -1,5 +1,5 @@
-import { Button } from '../Button/Button'
-import { Section } from '../Section/Section'
+import { Button } from '../../../components/Button/Button'
+import { Section } from '../../../components/Section/Section'
 
 export const NotFound = () => (
   <Section as="div" minHeight="100vh" contentClassName="h-align--center">

@@ -1,4 +1,4 @@
-import { Section } from '../Section/Section'
+import { Section } from '../../../components/Section/Section'
 
 export const Hero = () => (
   <Section
