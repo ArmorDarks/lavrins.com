@@ -5,11 +5,11 @@ import { fileURLToPath } from 'node:url'
 import { type DefaultTreeAdapterTypes, parse } from 'parse5'
 import { describe, expect, it } from 'vitest'
 
-import { WORKS } from '../src/views/main/Works/Works.data.ts'
+import { WORKS } from '../src/views/home/Works/Works.data.ts'
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url))
 const ARCHIVED_WORKS = fileURLToPath(
-  new URL('../src/views/main/Works/images/archived/', import.meta.url),
+  new URL('../src/views/home/Works/images/archived/', import.meta.url),
 )
 
 const FILES = [
