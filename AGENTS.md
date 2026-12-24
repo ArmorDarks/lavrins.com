@@ -162,6 +162,7 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 
 - Stories of a component are in `<Component>.stories.tsx` next to it. Don't set `title`, it comes from the file name.
 - Use the CSF 4 format, `preview.meta()` and `meta.story()`, like in `Icon.stories.tsx`. Storybook is going to remove the older formats.
+- Give a component in its stories what the page gives it on the site: call its script at the top of the file, like in `Email.stories.tsx`, and add the parents its styles need with a decorator, like `Main` in `Works.stories.tsx`.
 - `.storybook/` repeats what the site gets from `src/layouts/Base.astro`: the stylesheet, the `t-base` class and the web font. Change them together.
 - Storybook doesn't read `astro.config.ts`, so Vite settings from there don't apply to stories. `.astro` components can't have stories.
 
