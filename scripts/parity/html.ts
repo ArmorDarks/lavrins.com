@@ -1,7 +1,8 @@
 // Usage: node scripts/parity/html.ts <baseDir> <headDir>
-// Compares parsed HTML as ordered trees and prints the difference. Any mismatch fails.
+// Compares parsed HTML as ordered trees and prints the difference. Any mismatch fails, and so does a missing page.
+// Pages which only the second build has are listed, but don't count as differences.
 // Ignores only what parsing makes meaningless or what changes in every build: order of attributes, amount of whitespace,
-// formatting of inline styles, and hashes in URLs of assets.
+// formatting of inline styles, and the hash in the URL of the stylesheet.
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -13,12 +14,20 @@ import {
   type Token,
 } from 'parse5'
 
+import { listPages } from './pages.ts'
+
 const [base, head] = process.argv.slice(2)
 
 if (!base || !head)
   throw new Error('Usage: node scripts/parity/html.ts <baseDir> <headDir>')
 
-const PAGES = ['index.html', '404.html', 'cdn-vampires/index.html']
+const basePages = listPages(base)
+const headPages = listPages(head)
+const pages = basePages.filter((page) => headPages.includes(page))
+const missingPages = basePages.filter((page) => !headPages.includes(page))
+const addedPages = headPages.filter((page) => !basePages.includes(page))
+
+if (pages.length === 0) throw new Error('Builds have no pages in common')
 
 const normalizeAttribute = ({ name, value }: Token.Attribute) => {
   if (name === 'style')
@@ -29,13 +38,7 @@ const normalizeAttribute = ({ name, value }: Token.Attribute) => {
 
   if (name !== 'href' && name !== 'src') return value
 
-  // @todo Remove patterns of the old build, `/assets/styles/` and `?hash`, once the site built with Astro is in production
-  return value
-    .replace(
-      /^\/assets\/styles\/style\.min\.[0-9a-f]{16}\.css$|^\/_astro\/\w+\.[\w-]{8}\.css$/,
-      '[stylesheet]',
-    )
-    .replace(/^(\/[^?]+)\?[0-9a-f]{16}$/, '$1')
+  return value.replace(/^(\/_astro\/\w+)\.[\w-]{8}\.css$/, '$1.[hash].css')
 }
 
 /** A line per node, indented by its depth, so that moving a node into another one is a difference too */
@@ -67,7 +70,7 @@ const print = (node: DefaultTreeAdapterTypes.Node, depth = 0): string[] => {
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'parity-'))
 
 for (const [name, dir] of Object.entries({ base, head })) {
-  for (const page of PAGES) {
+  for (const page of pages) {
     const file = path.join(temp, name, page)
 
     fs.mkdirSync(path.dirname(file), { recursive: true })
@@ -89,6 +92,10 @@ const { status } = spawnSync(
 
 fs.rmSync(temp, { recursive: true })
 
-if (status === 0) console.log('HTML is equivalent')
+missingPages.forEach((page) => console.log(`MISSING page ${page}`))
+addedPages.forEach((page) => console.log(`ADDED page ${page}`))
 
-process.exitCode = status ?? 1
+if (status === 0)
+  console.log(`HTML of ${pages.length} pages in both builds is equivalent`)
+
+process.exitCode = missingPages.length > 0 ? 1 : (status ?? 1)
