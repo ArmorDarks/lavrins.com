@@ -64,7 +64,11 @@ export default defineConfig({
   build: { inlineStylesheets: 'never' },
   integrations: [buildTimeReact()],
   vite: {
-    build: { target: BROWSERS, cssTarget: BROWSERS },
+    build: {
+      target: BROWSERS,
+      // Without iOS, the minifier drops `-webkit-text-size-adjust`, which has no unprefixed version there
+      cssTarget: [...BROWSERS, 'ios14'],
+    },
     plugins: [inlineScripts()],
   },
 })

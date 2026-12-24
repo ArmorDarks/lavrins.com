@@ -125,12 +125,14 @@ describe('build output', () => {
     expect(hash).toBe('aae62dadd3bccfa7b5306226ead2d9624da44b9e8e7c3b388a624317ebbf9b1d')
   })
 
-  it('has media queries which old browsers support', () => {
+  it('has CSS which old browsers support', () => {
     const css = listFiles().filter((path) => path.endsWith('.css')).map(readBuilt).join('')
     const queries = css.match(/@media[^{]+/g) ?? []
 
     expect(queries.join()).toContain('(min-width:')
     expect(queries.filter((query) => /[<>=]/.test(query))).toEqual([])
+    // iOS Safari enlarges text in landscape without it, and supports only the prefixed property
+    expect(css).toMatch(/[{;]-webkit-text-size-adjust:100%/)
   })
 })
 
