@@ -151,9 +151,11 @@ html {
   *,
   ::before,
   ::after {
+    // stylelint-disable declaration-no-important -- Classes of components are stronger than these selectors
     color: #000 !important;
     background: none !important;
     box-shadow: none !important;
+    // stylelint-enable declaration-no-important
   }
 
   // `:visited` is stronger than a class, so visited links are underlined even when a component removes the underline

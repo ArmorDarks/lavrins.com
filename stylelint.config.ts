@@ -81,8 +81,6 @@ export default {
       rules: {
         // The reset applies to every element
         'selector-max-universal': 1,
-        // Print styles override components, whose classes are stronger than selectors of elements
-        'declaration-no-important': null,
         // `a[href]`, because other elements can have `href` too
         'selector-no-qualifying-type': [true, { ignore: ['attribute'] }],
         // Safari and Firefox on phones support only the prefixed versions
