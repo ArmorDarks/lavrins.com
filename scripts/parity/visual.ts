@@ -2,17 +2,13 @@
 // Pixel-compares two static builds. If both contain Storybook's index.json, compares stories instead of pages.
 // Local files which fail to load and images which fail to decode count as differences, even when both builds have them.
 import fs from 'node:fs'
-import http from 'node:http'
 import path from 'node:path'
 import pixelmatch from 'pixelmatch'
 import { chromium } from 'playwright'
 import { PNG } from 'pngjs'
 import type { StoryIndex } from 'storybook/internal/types'
 
-interface StaticServer {
-  server: http.Server
-  origin: string
-}
+import { serve } from './serve.ts'
 
 const [base, head, out = '.parity'] = process.argv.slice(2)
 
@@ -23,40 +19,6 @@ if (!base || !head)
 
 const WIDTHS = [360, 719, 720, 959, 960, 1440] // both sides of the 720px and 960px breakpoints
 const PAGES = ['/', '/404.html', '/cdn-vampires/']
-const MIME: Record<string, string> = {
-  '.html': 'text/html',
-  '.css': 'text/css',
-  '.js': 'text/javascript',
-  '.svg': 'image/svg+xml',
-  '.json': 'application/json',
-}
-
-const serve = (dir: string) =>
-  new Promise<StaticServer>((resolve) => {
-    const server = http.createServer((req, res) => {
-      const [url = ''] = (req.url ?? '').split('?')
-      let file = path.join(dir, decodeURIComponent(url))
-
-      if (file.endsWith('/')) file += 'index.html'
-
-      fs.readFile(file, (error, data) => {
-        res.writeHead(error ? 404 : 200, {
-          'content-type':
-            MIME[path.extname(file)] ?? 'application/octet-stream',
-        })
-        res.end(data)
-      })
-    })
-
-    server.listen(0, () => {
-      const address = server.address()
-
-      if (!address || typeof address === 'string')
-        throw new Error('Server has no port')
-
-      resolve({ server, origin: `http://localhost:${address.port}` })
-    })
-  })
 
 const storiesOf = (dir: string) => {
   const file = path.join(dir, 'index.json')
@@ -104,7 +66,7 @@ const shoot = async (dir: string) => {
 
   // Web fonts are blocked, so results don't depend on the network
   await context.route(
-    (url) => url.hostname !== 'localhost',
+    (url) => url.origin !== origin,
     (route) => route.abort(),
   )
   const shots = new Map<string, Buffer>()
@@ -120,7 +82,7 @@ const shoot = async (dir: string) => {
           )
       })
       page.on('requestfailed', (request) => {
-        if (new URL(request.url()).hostname === 'localhost')
+        if (new URL(request.url()).origin === origin)
           problems.add(
             `${dir}${target.url}: failed ${new URL(request.url()).pathname}`,
           )
@@ -141,7 +103,7 @@ const shoot = async (dir: string) => {
       const broken = await page.evaluate(async () => {
         const local = [...document.images].filter(
           (image) =>
-            new URL(image.currentSrc || image.src).hostname === 'localhost',
+            new URL(image.currentSrc || image.src).origin === location.origin,
         )
         const results = await Promise.all(
           local.map((image) =>
