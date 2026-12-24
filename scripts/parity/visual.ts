@@ -1,6 +1,6 @@
 // Usage: node scripts/parity/visual.ts <baseDir> <headDir> [outDir]
 // Pixel-compares two static builds. If both contain Storybook's index.json, compares stories instead of pages.
-// Stories which only the second build has are listed, but don't count as differences.
+// Pages and stories which only the second build has are listed, but don't count as differences.
 // Local files which fail to load and images which fail to decode count as differences, even when both builds have them.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -9,6 +9,7 @@ import { chromium } from 'playwright'
 import { PNG } from 'pngjs'
 import { z } from 'zod'
 
+import { getPagePath, listPages } from './pages.ts'
 import { serve } from './serve.ts'
 
 const [baseDir, headDir, outDir = '.parity'] = process.argv.slice(2)
@@ -19,7 +20,6 @@ if (!baseDir || !headDir)
   )
 
 const WIDTHS = [360, 719, 720, 959, 960, 1440] // both sides of the 720px and 960px breakpoints
-const PAGES = ['/', '/404.html', '/cdn-vampires/']
 
 /** The part of Storybook's `index.json` which matters here */
 const STORYBOOK_INDEX = z.object({
@@ -56,33 +56,29 @@ const listStoryIds = (dir: string) => {
 
   return ids
 }
-const baseIds = listStoryIds(baseDir)
-const headIds = listStoryIds(headDir)
+const baseStories = listStoryIds(baseDir)
+const headStories = listStoryIds(headDir)
 
-if (!baseIds !== !headIds)
+if (!baseStories !== !headStories)
   throw new Error(
-    `Only one build is a Storybook: ${baseIds ? baseDir : headDir}`,
+    `Only one build is a Storybook: ${baseStories ? baseDir : headDir}`,
   )
 
-const targets =
-  baseIds && headIds
-    ? baseIds
-        .filter((id) => headIds.includes(id))
-        .map((id) => ({
-          name: id,
-          url: `/iframe.html?id=${id}&viewMode=story`,
-          isStory: true,
-        }))
-    : PAGES.map((url) => ({
-        name: url.replace(/\W+/g, '_'),
-        url,
-        isStory: false,
-      }))
+const kind = baseStories ? 'story' : 'page'
+/** Ids of stories, or paths of pages */
+const baseIds = baseStories ?? listPages(baseDir).map(getPagePath)
+const headIds = headStories ?? listPages(headDir).map(getPagePath)
+const missingIds = baseIds.filter((id) => !headIds.includes(id))
+const addedIds = headIds.filter((id) => !baseIds.includes(id))
+const targets = baseIds
+  .filter((id) => headIds.includes(id))
+  .map((id) => ({
+    // Becomes a part of file names. Other replacements of slashes could give two pages the same name
+    name: encodeURIComponent(id),
+    url: kind === 'story' ? `/iframe.html?id=${id}&viewMode=story` : id,
+  }))
 
-const missingIds = baseIds?.filter((id) => !headIds?.includes(id)) ?? []
-const addedIds = headIds?.filter((id) => !baseIds?.includes(id)) ?? []
-
-if (targets.length === 0) throw new Error('Builds have no stories in common')
+if (targets.length === 0) throw new Error(`Builds have no ${kind} in common`)
 
 const browser = await chromium.launch()
 const problems = new Set<string>()
@@ -119,7 +115,7 @@ const shoot = async (dir: string) => {
       await page.clock.install({ time: 0 }) // freezes the canvas animation of /cdn-vampires/
       await page.goto(origin + target.url, { waitUntil: 'load' })
 
-      if (target.isStory) {
+      if (kind === 'story') {
         await page.clock.runFor(2000)
         await page.waitForSelector('#storybook-root > *', { state: 'attached' })
       }
@@ -168,11 +164,17 @@ const [baseShots, headShots] = await Promise.all([
 
 await browser.close()
 
+for (const shots of [baseShots, headShots])
+  if (shots.size !== targets.length * WIDTHS.length)
+    throw new Error(
+      `Expected ${targets.length * WIDTHS.length} screenshots, got ${shots.size}`,
+    )
+
 let failures = missingIds.length + problems.size
 
 problems.forEach((problem) => console.log(`PROBLEM ${problem}`))
-missingIds.forEach((id) => console.log(`MISSING story ${id}`))
-addedIds.forEach((id) => console.log(`ADDED story ${id}`))
+missingIds.forEach((id) => console.log(`MISSING ${kind} ${id}`))
+addedIds.forEach((id) => console.log(`ADDED ${kind} ${id}`))
 
 for (const [name, baseShot] of baseShots) {
   const headShot = headShots.get(name)

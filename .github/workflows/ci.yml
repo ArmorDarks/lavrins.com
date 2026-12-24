@@ -22,14 +22,11 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Run tests
         run: npm test
-
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-      - name: Build
-        run: npm run build
+      - name: Install browser
+        run: npx playwright install --only-shell chromium
+      - name: Test email link
+        run: npm run test:email
+      # The same build which the steps above made and tested. It gets deployed
       - uses: actions/upload-artifact@v7
         with:
           name: build
@@ -62,7 +59,7 @@ jobs:
           if-no-files-found: error
 
   deploy:
-    needs: [test, build]
+    needs: [test, lint]
     if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     concurrency:
@@ -111,6 +108,17 @@ jobs:
         with:
           name: build
           path: build
+
+      # `--delete` below would remove from the server whatever an incomplete artifact doesn't have
+      - name: Check build
+        run: |
+          for file in index.html 404.html; do
+            if [ ! -s "build/$file" ]; then
+              echo "::error::$file is missing from the build or empty"
+              incomplete=1
+            fi
+          done
+          exit "${incomplete:-0}"
 
       # `--checksum`, because every build has fresh timestamps, but most files don't change.
       # `--delay-updates` and `--delete-delay` keep the site consistent until the transfer is complete.

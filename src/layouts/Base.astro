@@ -7,10 +7,9 @@ import styles from './Base.module.scss'
 interface Props {
   title: string
   description: string
-  path: string
 }
 
-const { title, description, path } = Astro.props
+const { title, description } = Astro.props
 ---
 
 <!doctype html>
@@ -35,7 +34,7 @@ const { title, description, path } = Astro.props
     />
     <meta name="theme-color" content={SITE.themeColor} />
 
-    <Seo title={title} description={description} path={path} />
+    <Seo title={title} description={description} />
   </head>
   <body class={styles.body}>
     <slot name="header" />
