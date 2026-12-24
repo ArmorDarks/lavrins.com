@@ -25,7 +25,7 @@
     "lint": "npm run lint:scripts && npm run lint:styles",
     "lint:scripts": "eslint --max-warnings 0",
     "lint:styles": "stylelint \"**/*.{css,scss}\" \".storybook/**/*.{css,scss}\" --max-warnings 0",
-    "format": "prettier --write . && npm run lint:scripts -- --fix && npm run lint:styles -- --fix",
+    "format": "npm run lint:scripts -- --fix; npm run lint:styles -- --fix; prettier --write .",
     "format:check": "prettier --check .",
     "test": "npm run check:types && npm run build && vitest run"
   },
