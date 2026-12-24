@@ -1,0 +1,30 @@
+@use '../../../styles/tokens' as *;
+
+.content {
+  margin-bottom: $space;
+  padding-right: $space * 0.5;
+  padding-left: $space * 0.5;
+
+  @media screen and (min-width: $tablet) {
+    padding-right: $space * 3;
+    padding-left: $space * 3;
+  }
+}
+
+.title {
+  font-size: 96px;
+  font-weight: 100;
+  line-height: 1.275;
+  letter-spacing: 0.07em;
+}
+
+.accent {
+  @include primary-text;
+}
+
+.text {
+  margin-top: $space * 2;
+  font-size: 24px;
+  font-weight: 100;
+  line-height: 1.7;
+}

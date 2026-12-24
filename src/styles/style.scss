@@ -1,6 +1,3 @@
-.h-text--tracked07 {
-  letter-spacing: 0.07em;
-}
 .h-text--tracked25 {
   letter-spacing: 0.25em;
 }
@@ -88,9 +85,6 @@
 .h-align--center {
   text-align: center !important;
 }
-.h-margin-bottom {
-  margin-bottom: 30.6px !important;
-}
 .h-childs-space-top > * + * {
   margin-top: 30.6px !important;
 }
@@ -103,16 +97,6 @@
 .h-margin-bottom0 {
   margin-bottom: 0 !important;
 }
-.h-padding-sides- {
-  padding-right: 15.3px !important;
-  padding-left: 15.3px !important;
-}
-@media only screen and (min-width: 720px) {
-  .h-padding-sides\+\@tablet {
-    padding-right: 91.8px !important;
-    padding-left: 91.8px !important;
-  }
-}
 .h-text\+ {
   font-size: 24px;
   line-height: 1.275;
@@ -120,9 +104,6 @@
 .h-extra-h\+\+ {
   font-size: 96px;
   line-height: 1.275;
-}
-.h-line-height--flexible {
-  line-height: 1.7;
 }
 .h-font-weight--lighter {
   font-weight: lighter !important;
