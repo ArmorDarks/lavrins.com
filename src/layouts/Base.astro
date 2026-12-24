@@ -39,11 +39,5 @@ const { title, description, path, class: className } = Astro.props
       </article>
     </main>
     <slot name="footer" />
-
-    <script>
-      import { jumpToHash } from '../scripts/jump'
-
-      jumpToHash()
-    </script>
   </body>
 </html>

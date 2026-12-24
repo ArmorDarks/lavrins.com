@@ -256,7 +256,6 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 | `src/pages/`      | Routes, including the `/sitemap.xml` endpoint                                    |
 | `src/layouts/`    | The document shell shared by pages                                               |
 | `src/components/` | React components with their browser scripts, and `Seo`                            |
-| `src/scripts/`    | Code that runs in the browser                                                    |
 | `src/styles/`     | Global styles                                                                    |
 | `src/utils/`      | Helpers without knowledge of the site, a file per subject                        |
 | `src/data/`       | Typed content: site details, social links, works, icons                          |

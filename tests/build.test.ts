@@ -72,7 +72,7 @@ const PAGES = [
     ],
     images: WORKS.map(({ image, title }) => [image, title]),
     /** Unique parts of code of every script, in the order in which they run */
-    scripts: ['pointerover', 'requestAnimationFrame'],
+    scripts: ['pointerover'],
   },
   {
     file: '404.html',
@@ -83,7 +83,7 @@ const PAGES = [
     mainText: '404 404 404 I tried hard, but did not find that page Maybe go to the main?',
     links: ['/'],
     images: [],
-    scripts: ['requestAnimationFrame'],
+    scripts: [],
   },
 ]
 
