@@ -12,14 +12,14 @@ Requires the Node.js version from [`.nvmrc`](.nvmrc).
 git clone https://github.com/ArmorDarks/lavrins.com.git
 cd lavrins.com
 npm ci
-npm run dev
+npm start
 ```
 
 `npm test` checks types, builds the site into `dist/` and tests the build. `npm run storybook` shows components in isolation. See [AGENTS.md](AGENTS.md) for other commands, conventions and checks to run before a merge.
 
 ## Common changes
 
-`npm run dev` shows every change at once. When it looks right, run `npm run format`, `npm run lint` and `npm test`. None of these changes needs an edit of tests.
+`npm start` shows every change at once. When it looks right, run `npm run format`, `npm run lint` and `npm test`. None of these changes needs an edit of tests.
 
 ### Edit a text
 

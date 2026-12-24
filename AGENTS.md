@@ -15,7 +15,7 @@ Use the Node.js version from `.nvmrc`.
 
 ```bash
 npm ci                   # Install dependencies
-npm run dev              # Development server
+npm start                # Development server
 npm run build            # Production build into dist/
 npm run preview          # Serve dist/
 npm run storybook        # Storybook at http://localhost:6006

@@ -16,7 +16,7 @@
     "node": ">=26.15.1"
   },
   "scripts": {
-    "dev": "astro dev",
+    "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "storybook": "storybook dev --port 6006 --disable-telemetry",
