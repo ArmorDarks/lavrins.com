@@ -32,6 +32,7 @@ const createBuildTimeReact = (): AstroIntegration => {
 export default defineConfig({
   site: SITE.homepage,
   integrations: [createBuildTimeReact()],
+  build: { assets: 'assets' },
   vite: {
     plugins: [svgr()],
     build: {
