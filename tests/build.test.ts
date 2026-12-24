@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto'
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { type DefaultTreeAdapterTypes, parse } from 'parse5'
 import { describe, expect, it } from 'vitest'
+import { WORKS } from '../src/data/works'
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url))
 
@@ -53,39 +55,66 @@ const FILES = [
   'sitemap.xml',
 ]
 
+/** Unique parts of code of every script, in the order in which they have to run */
+const SCRIPTS = ['CLICK_EMAIL', 'requestAnimationFrame', 'google-analytics.com/analytics.js', 'mc.yandex.ru/metrika/watch.js']
+
 const PAGES = [
   {
     file: 'index.html',
     url: 'https://lavrins.com/',
     title: 'Sergii Lavrin — Design & Software Development',
     description: 'Personal website of Sergii Lavrin, a Product Designer & Software Developer',
+    headings: ['Sergii Lavrin'],
+    mainText: 'Open Source activity',
+    links: [
+      'https://github.com/ArmorDarks',
+      'mailto:helloThateShould+nt.BetHere@ThateShould+nt.BetHerelavrins.com',
+      'https://www.linkedin.com/in/lavrin/',
+      'https://twitter.com/ArmorDarks',
+      'https://github.com/ArmorDarks',
+    ],
+    images: WORKS.map(({ image, title }) => [image, title]),
   },
   {
     file: '404.html',
     url: 'https://lavrins.com/404.html',
     title: '404 — page not found',
     description: '404 — page not found',
+    headings: ['404'],
+    mainText: '404 404 404 I tried hard, but did not find that page Maybe go to the main?',
+    links: ['/'],
+    images: [],
   },
 ]
 
+type Element = DefaultTreeAdapterTypes.Element
+
 const readBuilt = (path: string) => readFileSync(DIST + path, 'utf8')
 
-const listElements = (node: DefaultTreeAdapterTypes.ParentNode): DefaultTreeAdapterTypes.Element[] =>
+const listFiles = () =>
+  readdirSync(DIST, { recursive: true, withFileTypes: true })
+    .filter((entry) => !entry.isDirectory())
+    .map((entry) => relative(DIST, join(entry.parentPath, entry.name)))
+
+const listElements = (node: DefaultTreeAdapterTypes.ParentNode): Element[] =>
   node.childNodes.flatMap((child) => ('tagName' in child ? [child, ...listElements(child)] : []))
 
-const parsePage = (file: string) =>
-  listElements(parse(readBuilt(file))).map((element) => ({
-    tag: element.tagName,
-    text: element.childNodes.map((child) => ('value' in child ? child.value : '')).join(''),
-    attributes: Object.fromEntries(element.attrs.map(({ name, value }) => [name, value])) as Partial<Record<string, string>>,
-  }))
+const getAttribute = (element: Element, name: string) => element.attrs.find((attribute) => attribute.name === name)?.value
+
+/** Text with a space between blocks, which are the only elements with line breaks around them */
+const getText = (node: DefaultTreeAdapterTypes.ParentNode): string =>
+  node.childNodes
+    .map((child) => {
+      if ('value' in child) return child.value
+      if (!('tagName' in child)) return ''
+      return ['span', 'a', 'i'].includes(child.tagName) ? getText(child) : ` ${getText(child)} `
+    })
+    .join('')
+    .replace(/\s+/g, ' ')
 
 describe('build output', () => {
   it('has exactly the expected files', () => {
-    const files = readdirSync(DIST, { recursive: true, withFileTypes: true })
-      .filter((entry) => !entry.isDirectory())
-      .map((entry) => `${entry.parentPath}/${entry.name}`.replace(/\/+/g, '/').slice(DIST.length))
-      .map((path) => path.replace(/^(_astro\/\w+)\.[\w-]+\./, '$1.[hash].'))
+    const files = listFiles().map((path) => path.replace(/^(_astro\/\w+)\.[\w-]+\./, '$1.[hash].'))
 
     expect(files.toSorted()).toEqual(FILES.toSorted())
   })
@@ -95,33 +124,39 @@ describe('build output', () => {
 
     expect(hash).toBe('aae62dadd3bccfa7b5306226ead2d9624da44b9e8e7c3b388a624317ebbf9b1d')
   })
+
+  it('has media queries which old browsers support', () => {
+    const css = listFiles().filter((path) => path.endsWith('.css')).map(readBuilt).join('')
+    const queries = css.match(/@media[^{]+/g) ?? []
+
+    expect(queries.join()).toContain('(min-width:')
+    expect(queries.filter((query) => /[<>=]/.test(query))).toEqual([])
+  })
 })
 
-describe.each(PAGES)('$file', ({ file, url, title, description }) => {
-  const elements = parsePage(file)
+describe.each(PAGES)('$file', ({ file, url, title, description, headings, mainText, links, images }) => {
+  const elements = listElements(parse(readBuilt(file), { scriptingEnabled: false }))
+
+  const listByTag = (tagName: string) => elements.filter((element) => element.tagName === tagName)
 
   const listMeta = (key: 'name' | 'property', prefix: string) =>
-    elements
-      .filter(({ tag, attributes }) => tag === 'meta' && attributes[key]?.startsWith(prefix))
-      .map(({ attributes }) => [attributes[key], attributes['content']])
+    listByTag('meta')
+      .map((meta) => [getAttribute(meta, key), getAttribute(meta, 'content')])
+      .filter(([name]) => name?.startsWith(prefix))
 
   const listLinks = (attribute: string, value: string) =>
-    elements
-      .filter(({ tag, attributes }) => tag === 'link' && attributes[attribute] === value)
-      .map(({ attributes }) => attributes['href'])
+    listByTag('link').filter((link) => getAttribute(link, attribute) === value)
 
   it('has title and description', () => {
-    expect(elements.filter(({ tag }) => tag === 'title').map(({ text }) => text)).toEqual([title])
+    expect(listByTag('title').map(getText)).toEqual([title])
     expect(listMeta('name', 'description')).toEqual([['description', description]])
   })
 
   it('has canonical and alternate URLs', () => {
-    const alternates = elements
-      .filter(({ attributes }) => attributes['rel'] === 'alternate')
-      .map(({ attributes }) => [attributes['hreflang'], attributes['href']])
-
-    expect(listLinks('rel', 'canonical')).toEqual([url])
-    expect(alternates).toEqual([['en-US', url], ['en', url]])
+    expect(listLinks('rel', 'canonical').map((link) => getAttribute(link, 'href'))).toEqual([url])
+    expect(
+      listLinks('rel', 'alternate').map((link) => [getAttribute(link, 'hreflang'), getAttribute(link, 'href')]),
+    ).toEqual([['en-US', url], ['en', url]])
   })
 
   it('has Open Graph metadata', () => {
@@ -151,7 +186,7 @@ describe.each(PAGES)('$file', ({ file, url, title, description }) => {
   })
 
   it('links to profiles of the person', () => {
-    expect(listLinks('property', 'sameAs')).toEqual([
+    expect(listLinks('property', 'sameAs').map((link) => getAttribute(link, 'href'))).toEqual([
       'https://github.com/ArmorDarks',
       'https://www.linkedin.com/in/lavrin/',
       'https://twitter.com/ArmorDarks',
@@ -159,19 +194,47 @@ describe.each(PAGES)('$file', ({ file, url, title, description }) => {
     ])
   })
 
-  it('refers only to existing local files', () => {
-    const paths = elements
-      .filter(({ tag }) => tag !== 'a')
-      .flatMap(({ attributes }) => [attributes['src'], attributes['href']])
-      .filter((path) => path?.startsWith('/'))
-      .map((path) => path?.slice(1))
-    const files = readdirSync(DIST, { recursive: true, encoding: 'utf8' })
-
-    expect(files).toEqual(expect.arrayContaining(paths))
+  it('has the expected content', () => {
+    expect(listByTag('h1').map((heading) => getText(heading).trim())).toEqual(headings)
+    expect(listByTag('main').map((main) => getText(main).trim())).toEqual([mainText])
+    expect(listByTag('a').map((link) => getAttribute(link, 'href'))).toEqual(links)
+    expect(
+      listByTag('main')
+        .flatMap(listElements)
+        .filter(({ tagName }) => tagName === 'img')
+        .map((image) => [getAttribute(image, 'src'), getAttribute(image, 'alt')]),
+    ).toEqual(images)
   })
 
-  it('renders React components only at build time', () => {
-    expect(elements.filter(({ tag }) => tag.startsWith('astro-'))).toEqual([])
+  it('refers only to existing files of the site', () => {
+    const files = listFiles()
+    const missing = elements
+      .flatMap((element) => [getAttribute(element, 'src'), getAttribute(element, 'href')])
+      .filter((reference) => reference !== undefined)
+      .map((reference) => new URL(reference, url))
+      .filter(({ origin }) => origin === new URL(url).origin)
+      .map(({ pathname }) => decodeURIComponent(pathname).slice(1).replace(/(^|\/)$/, '$1index.html'))
+      .filter((path) => !files.includes(path))
+
+    expect(missing).toEqual([])
+  })
+
+  it('has the expected scripts, without React', () => {
+    const scripts = listByTag('script').map((script) => {
+      const src = getAttribute(script, 'src')
+      return src?.startsWith('/') ? readBuilt(src.slice(1)) : (src ?? getText(script))
+    })
+
+    expect(scripts.map((code) => SCRIPTS.filter((part) => code.includes(part)))).toEqual(SCRIPTS.map((part) => [part]))
+    expect(scripts.filter((code) => /react\.(transitional\.)?element|react\.dev\/errors/i.test(code))).toEqual([])
+    expect(elements.filter(({ tagName }) => tagName.startsWith('astro-'))).toEqual([])
+  })
+
+  it('handles errors and clicks before the content appears', () => {
+    const [script] = listByTag('script')
+
+    expect(script?.attrs).toEqual([])
+    expect(script?.parentNode?.nodeName).toBe('head')
   })
 
   it('does not preload images', () => {
@@ -183,20 +246,17 @@ describe.each(PAGES)('$file', ({ file, url, title, description }) => {
   })
 })
 
-describe('sitemap.xml', () => {
+it('has a sitemap with only the main page, modified at the build time', () => {
   const sitemap = readBuilt('sitemap.xml')
+  const lastModified = /<lastmod>(.*?)<\/lastmod>/.exec(sitemap)?.[1] ?? ''
 
-  it('lists only the main page', () => {
-    const urls = [...sitemap.matchAll(/<url>(.*?)<\/url>/g)].map(([, url]) => url?.replace(/<lastmod>.*<\/lastmod>/, ''))
-
-    expect(urls).toEqual([
-      '<loc>https://lavrins.com/</loc><changefreq>weekly</changefreq><priority>0.5</priority>',
-    ])
-  })
-
-  it('has the build time as the modification date', () => {
-    const lastModified = /<lastmod>(.*)<\/lastmod>/.exec(sitemap)?.[1] ?? ''
-
-    expect(new Date(lastModified).toISOString()).toBe(lastModified)
-  })
+  // The whole file, so that nothing else can get into it
+  expect(sitemap.replace(lastModified, '[date]')).toBe(
+    '<?xml version="1.0" encoding="UTF-8"?>' +
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">' +
+      '<url><loc>https://lavrins.com/</loc><lastmod>[date]</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>' +
+      '</urlset>',
+  )
+  expect(new Date(lastModified).toISOString()).toBe(lastModified)
+  expect(Math.abs(statSync(`${DIST}sitemap.xml`).mtimeMs - Date.parse(lastModified))).toBeLessThan(60_000)
 })
