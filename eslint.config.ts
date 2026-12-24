@@ -70,6 +70,12 @@ export default defineConfig(
   },
 
   promisePlugin.configs['flat/recommended'],
+  {
+    rules: {
+      // Nothing uses the result of the last callback. `no-floating-promises` still checks that the chain is handled
+      'promise/always-return': ['error', { ignoreLastCallback: true }],
+    },
+  },
   regexpPlugin.configs['flat/recommended'],
 
   // Imports
