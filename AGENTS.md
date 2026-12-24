@@ -304,8 +304,8 @@ Each part of the project gets only the globals which exist where it runs. `tscon
 - **Group by purpose** - A folder holds one feature or concept, and files belonging to one component sit next to it rather than in folders sorted by kind.
 - **Components start in the view that uses them** - A component of a single page lives in `src/views/<page>/`. Move it to `src/components/` when a second page needs it, not earlier. Views are separate from `src/pages/`, because Astro turns files there into routes.
 - **A folder per component** - `Hero/Hero.tsx`, even while it's the only file there. Its story, styles, script and data go to the same folder. Import the file itself, there are no `index.ts` files.
-- **One named thing per file** - A file is named after the one thing it holds or the role it plays: `<Component>.tsx`, `<Component>.module.scss`, `<Component>.stories.tsx`, `<Component>.script.ts`. A lone helper, constant, or type doesn't get a file of its own.
-- **No file names which differ only in case** - `works.ts` next to `Works.tsx` breaks the build on macOS, where `./Works` finds `works.ts` first. That's why data of `Works` is in `Works.data.ts`.
+- **One named thing per file** - A file is named after the one thing it holds or the role it plays: `<Component>.tsx`, `<Component>.module.scss`, `<Component>.stories.tsx`, `<Component>.script.ts`, `<Component>.data.ts`. A lone helper, constant, or type doesn't get a file of its own.
+- **No file names which differ only in case** - `works.ts` next to `Works.tsx` breaks the build on macOS, where `./Works` finds `works.ts` first.
 - **Code lives with what it's about** - A helper, constant, or type that only one file uses stays in that file. Code several files share sits at the narrowest scope that holds them.
 
 ### Things to Know
