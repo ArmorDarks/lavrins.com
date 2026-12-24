@@ -26,17 +26,6 @@
 .Btn:hover {
   text-decoration: none;
 }
-@font-face {
-  font-family: icons;
-  src: url(/assets/fonts/icons.eot);
-  src:
-    url(/assets/fonts/icons.eot#iefix) format("embedded-opentype"),
-    url(/assets/fonts/icons.woff) format("woff"),
-    url(/assets/fonts/icons.ttf) format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
 .o-panel {
   display: -webkit-box;
   display: -ms-flexbox;
@@ -50,15 +39,6 @@
   .o-panel {
     display: block;
   }
-}
-.o-show-grid {
-  background-image: linear-gradient(
-    to bottom,
-    #0ff 0,
-    rgba(255, 255, 255, 0) 1px
-  );
-  background-repeat: repeat-y;
-  background-size: 100% 30.6px;
 }
 .o-svg-icon {
   position: relative;
@@ -100,19 +80,6 @@
 }
 .Main p:last-child {
   margin-bottom: 0;
-}
-.Nav__item.is-active {
-  color: #cdcfd3;
-}
-.Outdated-browser {
-  background: #ddd;
-  color: #000;
-  margin-bottom: 0;
-  padding: 30.6px;
-}
-.Outdated-browser__link {
-  color: #09f;
-  text-decoration: underline;
 }
 .Work-card {
   position: relative;
