@@ -35,6 +35,8 @@ export default defineConfig({
   vite: {
     build: {
       target: BROWSERS,
+      // One small stylesheet for all pages instead of several requests for each
+      cssCodeSplit: false,
       // Without iOS, the minifier drops `-webkit-text-size-adjust`, which has no unprefixed version there
       cssTarget: [...BROWSERS, 'ios14'],
     },

@@ -12,7 +12,7 @@ const DIST = fileURLToPath(new URL('../dist/', import.meta.url))
 const FILES = [
   '.htaccess',
   '404.html',
-  '_astro/Base.[hash].css',
+  '_astro/style.[hash].css',
   'android-chrome-192x192.png',
   'android-chrome-512x512.png',
   'apple-touch-icon.png',
