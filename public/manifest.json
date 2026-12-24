@@ -2,7 +2,6 @@
   "name": "Sergii Lavrin",
   "short_name": "S. Lavrin",
   "description": "Personal website of Sergii Lavrin, a Product Designer & Software Developer",
-  "id": "/?utm_source=homescreen",
   "start_url": "./",
   "display": "standalone",
   "theme_color": "#141616",
