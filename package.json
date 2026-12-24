@@ -27,7 +27,8 @@
     "lint:styles": "stylelint \"**/*.{css,scss}\" \".storybook/**/*.{css,scss}\" --max-warnings 0",
     "format": "npm run lint:scripts -- --fix; npm run lint:styles -- --fix; prettier --write .",
     "format:check": "prettier --check .",
-    "test": "npm run check:types && npm run build && vitest run"
+    "test": "npm run check:types && npm run build && vitest run --exclude tests/email.test.ts",
+    "test:email": "vitest run tests/email.test.ts"
   },
   "dependencies": {
     "@astrojs/react": "7.1.11",
