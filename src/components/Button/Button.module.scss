@@ -12,7 +12,8 @@
 
   transition: all 0.3s ease-out;
 
-  &:hover {
+  &:hover,
+  &:focus {
     border-color: rgba($primaryColor, 0.125);
   }
 }
