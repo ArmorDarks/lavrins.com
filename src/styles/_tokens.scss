@@ -4,7 +4,7 @@
 // Colors
 // ======
 
-$primaryColor: #27fe56;
+$accentColor: #27fe56;
 $textColor: #cdcfd3;
 $strongTextColor: #fff;
 
@@ -38,7 +38,7 @@ $tabletLandscape: 960px;
 // ====
 
 /// Accented text. It's the only text which keeps its color in print
-@mixin primary-text {
+@mixin accent-text {
   // stylelint-disable-next-line declaration-no-important -- `global.scss` makes text black in print with `!important`
-  color: $primaryColor !important;
+  color: $accentColor !important;
 }

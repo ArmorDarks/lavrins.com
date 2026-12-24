@@ -3,6 +3,7 @@ import { basename, relative } from 'node:path'
 import react from '@astrojs/react'
 import type { AstroIntegration } from 'astro'
 import { defineConfig } from 'astro/config'
+import svgr from 'vite-plugin-svgr'
 
 import { SITE } from './src/data/site.ts'
 
@@ -13,7 +14,7 @@ const BROWSERS = ['chrome80', 'edge80', 'firefox78', 'safari14']
  * React without its browser part. All components render at build time, but the integration would still put the 220 KB
  * React runtime into the build. `client:*` directives can't work without it, and a test checks that none are used.
  */
-const buildTimeReact = (): AstroIntegration => {
+const createBuildTimeReact = (): AstroIntegration => {
   const integration = react()
 
   return {
@@ -33,8 +34,9 @@ const buildTimeReact = (): AstroIntegration => {
 export default defineConfig({
   site: SITE.homepage,
   build: { inlineStylesheets: 'never' },
-  integrations: [buildTimeReact()],
+  integrations: [createBuildTimeReact()],
   vite: {
+    plugins: [svgr()],
     css: {
       modules: {
         /**

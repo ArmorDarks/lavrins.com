@@ -1,19 +1,19 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { clsx } from 'clsx'
 
 import styles from './Section.module.scss'
 
-interface SectionProps {
+interface SectionProps extends Pick<
+  ComponentProps<'section'>,
+  'aria-label' | 'className'
+> {
   as?: 'section' | 'header' | 'footer' | 'div'
   minHeight?: string
   hasLargePaddingTop?: boolean
   hasLargePaddingBottom?: boolean
   /** Takes the whole available width, even when the content is narrower */
   isContentStretched?: boolean
-  className?: string | undefined
   contentClassName?: string | undefined
-  /** Lets screen readers list the section and jump to it */
-  'aria-label'?: string
   children: ReactNode
 }
 

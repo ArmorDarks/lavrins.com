@@ -8,13 +8,13 @@
   font-weight: 200;
   text-decoration: none;
 
-  border: 1px solid rgba($primaryColor, 0.25);
+  border: 1px solid rgba($accentColor, 0.25);
 
   transition: all 0.3s ease-out;
 
   &:hover,
   &:focus {
-    border-color: rgba($primaryColor, 0.125);
+    border-color: rgba($accentColor, 0.125);
   }
 }
 

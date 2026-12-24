@@ -15,7 +15,7 @@
 
 .item {
   display: inline-block;
-  margin-right: 0.36em;
+  margin-right: 0.36em; // With the space between items and the padding of the next one, makes the gap between icons
   padding-left: $space * 0.5;
 }
 

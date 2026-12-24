@@ -4,7 +4,8 @@
   "compilerOptions": {
     "tsBuildInfoFile": "node_modules/.cache/tsc/app.tsbuildinfo",
     "lib": ["ESNext", "DOM"],
-    "types": [],
+    // For SVG files imported as components
+    "types": ["vite-plugin-svgr/client"],
     "jsx": "react-jsx",
     "jsxImportSource": "react",
     // For `<script is:inline>`, which is JavaScript

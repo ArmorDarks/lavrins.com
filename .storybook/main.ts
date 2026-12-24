@@ -1,4 +1,5 @@
 import { defineMain } from '@storybook/react-vite/node'
+import svgr from 'vite-plugin-svgr'
 
 export default defineMain({
   framework: '@storybook/react-vite',
@@ -20,4 +21,9 @@ export default defineMain({
     // The package named `typescript` is TypeScript 6
     docgenSpecifier: '@typescript/native',
   },
+  // Same as in `astro.config.ts`, which Storybook doesn't read
+  viteFinal: ({ plugins = [], ...config }) => ({
+    ...config,
+    plugins: [...plugins, svgr()],
+  }),
 })

@@ -6,6 +6,8 @@ import prettierConfig from 'eslint-config-prettier'
 import astroPlugin from 'eslint-plugin-astro'
 import { createNodeResolver, importX } from 'eslint-plugin-import-x'
 import a11yPlugin from 'eslint-plugin-jsx-a11y-x'
+import promisePlugin from 'eslint-plugin-promise'
+import regexpPlugin from 'eslint-plugin-regexp'
 import storybookPlugin from 'eslint-plugin-storybook'
 import { defineConfig, includeIgnoreFile } from 'eslint/config'
 import tseslint from 'typescript-eslint'
@@ -40,7 +42,12 @@ export default defineConfig(
         'error',
         { fixMixedExportsWithInlineTypeSpecifier: true },
       ],
-      '@typescript-eslint/no-floating-promises': 'error',
+      // `void` hides a rejection as well as a forgotten `await` does
+      '@typescript-eslint/no-floating-promises': [
+        'error',
+        { ignoreVoid: false },
+      ],
+      '@typescript-eslint/no-misused-promises': 'error',
       '@typescript-eslint/only-throw-error': 'error',
       '@typescript-eslint/prefer-promise-reject-errors': 'error',
     },
@@ -61,6 +68,15 @@ export default defineConfig(
       ],
     },
   },
+
+  promisePlugin.configs['flat/recommended'],
+  {
+    rules: {
+      // Nothing uses the result of the last callback. `no-floating-promises` still checks that the chain is handled
+      'promise/always-return': ['error', { ignoreLastCallback: true }],
+    },
+  },
+  regexpPlugin.configs['flat/recommended'],
 
   // Imports
   // =======
@@ -114,6 +130,7 @@ export default defineConfig(
     ],
     rules: {
       '@eslint-react/dom-no-unsafe-target-blank': 'error',
+      '@stylistic/jsx-pascal-case': 'error',
     },
   },
 

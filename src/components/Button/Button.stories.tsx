@@ -34,7 +34,7 @@ export const LargeText = meta.story({
 })
 
 /** The text grows from the tablet width */
-export const WithIcon = meta.story({
+export const Headline = meta.story({
   args: {
     variant: 'headline',
     href: SOCIAL.github.url,

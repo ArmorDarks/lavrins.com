@@ -29,6 +29,7 @@ const normalizeAttribute = ({ name, value }: Token.Attribute) => {
 
   if (name !== 'href' && name !== 'src') return value
 
+  // @todo Remove patterns of the old build, `/assets/styles/` and `?hash`, once the site built with Astro is in production
   return value
     .replace(
       /^\/assets\/styles\/style\.min\.[0-9a-f]{16}\.css$|^\/_astro\/\w+\.[\w-]{8}\.css$/,

@@ -1,9 +1,9 @@
 .root {
   position: relative;
-  top: 0.1em;
+  top: 0.1em; // From the baseline closer to the middle of the text
   height: 1em; // The width follows from the proportions of `viewBox`
 }
 
 .hasSpaceAfter {
-  margin-right: 0.36em;
+  margin-right: 0.36em; // Widens the space before the text
 }

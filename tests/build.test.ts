@@ -5,11 +5,11 @@ import { fileURLToPath } from 'node:url'
 import { type DefaultTreeAdapterTypes, parse } from 'parse5'
 import { describe, expect, it } from 'vitest'
 
-import { WORKS } from '../src/views/main/Works/Works.data.ts'
+import { WORKS } from '../src/views/home/Works/Works.data.ts'
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url))
 const ARCHIVED_WORKS = fileURLToPath(
-  new URL('../src/views/main/Works/images/archived/', import.meta.url),
+  new URL('../src/views/home/Works/images/archived/', import.meta.url),
 )
 
 const FILES = [
@@ -145,7 +145,7 @@ describe('build output', () => {
     const archived = readdirSync(ARCHIVED_WORKS, {
       recursive: true,
       encoding: 'utf8',
-    }).filter((path) => /\.(avif|gif|jpe?g|png|svg|webp)$/i.test(path))
+    }).filter((path) => /\.(?:avif|gif|jpe?g|png|svg|webp)$/i.test(path))
     const published = new Set(listFiles().map((path) => hashFile(DIST + path)))
 
     expect(archived).not.toEqual([])
@@ -318,7 +318,7 @@ describe.each(PAGES)(
       ).toEqual(scripts.map((part) => [part]))
       expect(
         codes.filter((code) =>
-          /react\.(transitional\.)?element|react\.dev\/errors/i.test(code),
+          /react\.(?:transitional\.)?element|react\.dev\/errors/i.test(code),
         ),
       ).toEqual([])
       expect(
@@ -352,7 +352,9 @@ it.each(FILES.filter((path) => path.endsWith('.html')))(
     ).toEqual([])
     // Snippets of analytics services are inline, and add the real script by its URL
     expect(
-      scripts.map(getText).filter((code) => /['"`](https?:)?\/\/\w/.test(code)),
+      scripts
+        .map(getText)
+        .filter((code) => /['"`](?:https?:)?\/\/\w/.test(code)),
     ).toEqual([])
   },
 )

@@ -1,6 +1,6 @@
 .root {
   position: relative;
-  height: 600px;
+  height: 600px; // Same for all works, whatever the proportions of their images. The rest gets cropped
   overflow: hidden;
   text-align: center; // For the text of an image which failed to load
   border-radius: 2px;
@@ -17,6 +17,7 @@
     transition: all 0.3s ease;
   }
 
+  // Darkens the bottom. Colors and stops are from the original design
   &::before {
     background-image:
       linear-gradient(

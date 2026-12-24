@@ -1,110 +1,100 @@
 // Usage: node scripts/parity/visual.ts <baseDir> <headDir> [outDir]
 // Pixel-compares two static builds. If both contain Storybook's index.json, compares stories instead of pages.
+// Stories which only the second build has are listed, but don't count as differences.
 // Local files which fail to load and images which fail to decode count as differences, even when both builds have them.
 import fs from 'node:fs'
-import http from 'node:http'
 import path from 'node:path'
 import pixelmatch from 'pixelmatch'
 import { chromium } from 'playwright'
 import { PNG } from 'pngjs'
-import type { StoryIndex } from 'storybook/internal/types'
+import { z } from 'zod'
 
-interface StaticServer {
-  server: http.Server
-  origin: string
-}
+import { serve } from './serve.ts'
 
-const [base, head, out = '.parity'] = process.argv.slice(2)
+const [baseDir, headDir, outDir = '.parity'] = process.argv.slice(2)
 
-if (!base || !head)
+if (!baseDir || !headDir)
   throw new Error(
     'Usage: node scripts/parity/visual.ts <baseDir> <headDir> [outDir]',
   )
 
 const WIDTHS = [360, 719, 720, 959, 960, 1440] // both sides of the 720px and 960px breakpoints
 const PAGES = ['/', '/404.html', '/cdn-vampires/']
-const MIME: Record<string, string> = {
-  '.html': 'text/html',
-  '.css': 'text/css',
-  '.js': 'text/javascript',
-  '.svg': 'image/svg+xml',
-  '.json': 'application/json',
-}
 
-const serve = (dir: string) =>
-  new Promise<StaticServer>((resolve) => {
-    const server = http.createServer((req, res) => {
-      const [url = ''] = (req.url ?? '').split('?')
-      let file = path.join(dir, decodeURIComponent(url))
+/** The part of Storybook's `index.json` which matters here */
+const STORYBOOK_INDEX = z.object({
+  entries: z
+    .record(
+      z.string(),
+      z.object({
+        type: z.enum(['story', 'docs']),
+        // Becomes a part of URLs and file names
+        id: z.string().regex(/^[\w-]+$/),
+      }),
+    )
+    // Keys are unique, so this also rejects repeated ids, which would hide other stories
+    .refine(
+      (entries) => Object.entries(entries).every(([key, { id }]) => key === id),
+      'Key differs from the id of its entry',
+    ),
+})
 
-      if (file.endsWith('/')) file += 'index.html'
-
-      fs.readFile(file, (error, data) => {
-        res.writeHead(error ? 404 : 200, {
-          'content-type':
-            MIME[path.extname(file)] ?? 'application/octet-stream',
-        })
-        res.end(data)
-      })
-    })
-
-    server.listen(0, () => {
-      const address = server.address()
-
-      if (!address || typeof address === 'string')
-        throw new Error('Server has no port')
-
-      resolve({ server, origin: `http://localhost:${address.port}` })
-    })
-  })
-
-const storiesOf = (dir: string) => {
+/** `null` for a build which isn't a Storybook */
+const listStoryIds = (dir: string) => {
   const file = path.join(dir, 'index.json')
 
   if (!fs.existsSync(file)) return null
 
-  const index: StoryIndex = JSON.parse(fs.readFileSync(file, 'utf8'))
+  const { entries } = STORYBOOK_INDEX.parse(
+    JSON.parse(fs.readFileSync(file, 'utf8')),
+  )
+  const ids = Object.values(entries)
+    .filter(({ type }) => type === 'story')
+    .map(({ id }) => id)
 
-  return Object.values(index.entries)
-    .filter((e) => e.type === 'story')
-    .map((e) => e.id)
+  if (ids.length === 0) throw new Error(`Storybook has no stories: ${dir}`)
+
+  return ids
 }
-const baseStories = storiesOf(base)
-const headStories = storiesOf(head)
+const baseIds = listStoryIds(baseDir)
+const headIds = listStoryIds(headDir)
 
-if (!baseStories !== !headStories)
-  throw new Error(`Only one build is a Storybook: ${baseStories ? base : head}`)
+if (!baseIds !== !headIds)
+  throw new Error(
+    `Only one build is a Storybook: ${baseIds ? baseDir : headDir}`,
+  )
 
 const targets =
-  baseStories && headStories
-    ? baseStories
-        .filter((id) => headStories.includes(id))
+  baseIds && headIds
+    ? baseIds
+        .filter((id) => headIds.includes(id))
         .map((id) => ({
           name: id,
           url: `/iframe.html?id=${id}&viewMode=story`,
-          story: true,
+          isStory: true,
         }))
     : PAGES.map((url) => ({
         name: url.replace(/\W+/g, '_'),
         url,
-        story: false,
+        isStory: false,
       }))
-const missing =
-  baseStories && headStories
-    ? baseStories.filter((id) => !headStories.includes(id))
-    : []
+
+const missingIds = baseIds?.filter((id) => !headIds?.includes(id)) ?? []
+const addedIds = headIds?.filter((id) => !baseIds?.includes(id)) ?? []
+
+if (targets.length === 0) throw new Error('Builds have no stories in common')
 
 const browser = await chromium.launch()
 const problems = new Set<string>()
 
-fs.mkdirSync(out, { recursive: true })
+fs.mkdirSync(outDir, { recursive: true })
 const shoot = async (dir: string) => {
   const { server, origin } = await serve(dir)
   const context = await browser.newContext({ reducedMotion: 'reduce' })
 
   // Web fonts are blocked, so results don't depend on the network
   await context.route(
-    (url) => url.hostname !== 'localhost',
+    (url) => url.origin !== origin,
     (route) => route.abort(),
   )
   const shots = new Map<string, Buffer>()
@@ -120,7 +110,7 @@ const shoot = async (dir: string) => {
           )
       })
       page.on('requestfailed', (request) => {
-        if (new URL(request.url()).hostname === 'localhost')
+        if (new URL(request.url()).origin === origin)
           problems.add(
             `${dir}${target.url}: failed ${new URL(request.url()).pathname}`,
           )
@@ -129,7 +119,7 @@ const shoot = async (dir: string) => {
       await page.clock.install({ time: 0 }) // freezes the canvas animation of /cdn-vampires/
       await page.goto(origin + target.url, { waitUntil: 'load' })
 
-      if (target.story) {
+      if (target.isStory) {
         await page.clock.runFor(2000)
         await page.waitForSelector('#storybook-root > *', { state: 'attached' })
       }
@@ -141,7 +131,7 @@ const shoot = async (dir: string) => {
       const broken = await page.evaluate(async () => {
         const local = [...document.images].filter(
           (image) =>
-            new URL(image.currentSrc || image.src).hostname === 'localhost',
+            new URL(image.currentSrc || image.src).origin === location.origin,
         )
         const results = await Promise.all(
           local.map((image) =>
@@ -171,25 +161,31 @@ const shoot = async (dir: string) => {
   server.close()
   return shots
 }
-const [a, b] = await Promise.all([shoot(base), shoot(head)])
+const [baseShots, headShots] = await Promise.all([
+  shoot(baseDir),
+  shoot(headDir),
+])
 
 await browser.close()
 
-let failures = missing.length + problems.size
+let failures = missingIds.length + problems.size
 
 problems.forEach((problem) => console.log(`PROBLEM ${problem}`))
-missing.forEach((id) => console.log(`MISSING story ${id}`))
-for (const [name, buffer] of a) {
-  const headBuffer = b.get(name)
+missingIds.forEach((id) => console.log(`MISSING story ${id}`))
+addedIds.forEach((id) => console.log(`ADDED story ${id}`))
 
-  if (!headBuffer) throw new Error(`No screenshot: ${name}`)
+for (const [name, baseShot] of baseShots) {
+  const headShot = headShots.get(name)
 
-  const x = PNG.sync.read(buffer)
-  const y = PNG.sync.read(headBuffer)
-  const isSameSize = x.width === y.width && x.height === y.height
-  const diff = new PNG({ width: x.width, height: x.height })
+  if (!headShot) throw new Error(`No screenshot: ${name}`)
+
+  const baseImage = PNG.sync.read(baseShot)
+  const headImage = PNG.sync.read(headShot)
+  const { width, height } = baseImage
+  const isSameSize = width === headImage.width && height === headImage.height
+  const diff = new PNG({ width, height })
   const pixels = isSameSize
-    ? pixelmatch(x.data, y.data, diff.data, x.width, x.height, {
+    ? pixelmatch(baseImage.data, headImage.data, diff.data, width, height, {
         threshold: 0,
         includeAA: true,
       })
@@ -198,17 +194,20 @@ for (const [name, buffer] of a) {
   if (pixels === 0) continue
 
   failures++
-  fs.writeFileSync(path.join(out, `${name}.base.png`), buffer)
-  fs.writeFileSync(path.join(out, `${name}.head.png`), headBuffer)
+  fs.writeFileSync(path.join(outDir, `${name}.base.png`), baseShot)
+  fs.writeFileSync(path.join(outDir, `${name}.head.png`), headShot)
 
   if (isSameSize)
-    fs.writeFileSync(path.join(out, `${name}.diff.png`), PNG.sync.write(diff))
+    fs.writeFileSync(
+      path.join(outDir, `${name}.diff.png`),
+      PNG.sync.write(diff),
+    )
 
   console.log(
-    `DIFF ${name}: ${isSameSize ? `${pixels}px` : `${x.width}x${x.height} -> ${y.width}x${y.height}`}`,
+    `DIFF ${name}: ${isSameSize ? `${pixels}px` : `${width}x${height} -> ${headImage.width}x${headImage.height}`}`,
   )
 }
 console.log(
-  `${a.size} screenshots compared, ${failures} differences and problems`,
+  `${baseShots.size} screenshots compared, ${failures} differences and problems`,
 )
 process.exitCode = failures ? 1 : 0

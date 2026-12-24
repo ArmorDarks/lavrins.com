@@ -9,7 +9,9 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     // Node.js runs TypeScript by removing types, so it doesn't support enums and other syntax which needs compiling
-    "erasableSyntaxOnly": true
+    "erasableSyntaxOnly": true,
+    // Not in `tsconfig.app.json`, where `styles.root` of SCSS modules is such an access
+    "noPropertyAccessFromIndexSignature": true
   },
   "include": ["*.config.ts", ".storybook/main.ts"]
 }
