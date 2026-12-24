@@ -1,3 +1,5 @@
+import { hash } from 'node:crypto'
+import { basename, relative } from 'node:path'
 import react from '@astrojs/react'
 import type { AstroIntegration } from 'astro'
 import { defineConfig } from 'astro/config'
@@ -33,6 +35,21 @@ export default defineConfig({
   build: { inlineStylesheets: 'never' },
   integrations: [buildTimeReact()],
   vite: {
+    css: {
+      modules: {
+        /**
+         * `Button-root-1a2b3`. By default, a name has a hash of the whole stylesheet, so any change of styles changes
+         * it, and `scripts/parity/html.ts` can't tell it from another class. The path keeps components with the same
+         * name apart.
+         */
+        generateScopedName: (name, file) => {
+          const component = basename(file, '.module.scss')
+          const path = relative(import.meta.dirname, file)
+
+          return `${component}-${name}-${hash('sha256', path).slice(0, 5)}`
+        },
+      },
+    },
     build: {
       target: BROWSERS,
       // One small stylesheet for all pages instead of several requests for each
