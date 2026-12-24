@@ -1,11 +1,11 @@
+import type { ComponentProps } from 'react'
 import { clsx } from 'clsx'
 
 import styles from './WorkCard.module.scss'
 
-interface WorkCardProps {
+interface WorkCardProps extends Pick<ComponentProps<'article'>, 'className'> {
   title: string
   image: string
-  className?: string | undefined
 }
 
 export const WorkCard = ({ title, image, className }: WorkCardProps) => (
