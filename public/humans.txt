@@ -31,10 +31,9 @@
 
 # TECHNOLOGY
 
-  Grunt, Kotsu (https://github.com/LotusTM/Kotsu)
-  HTML5, nunjucks
-  CSS3, Sass, Ekzo (https://github.com/ArmorDarks/ekzo)
-  JavaScript, jQuery
+  Astro, React
+  TypeScript
+  Sass, CSS Modules
 
 _______________________________________________________________________________
 
