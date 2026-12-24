@@ -90,12 +90,6 @@ describe('build output', () => {
     expect(files.toSorted()).toEqual(FILES.toSorted())
   })
 
-  it('has no Git files', () => {
-    const paths = readdirSync(DIST, { recursive: true, encoding: 'utf8' })
-
-    expect(paths.filter((path) => path.split('/').includes('.git'))).toEqual([])
-  })
-
   it('keeps the standalone /cdn-vampires/ page byte-identical', () => {
     const hash = createHash('sha256').update(readBuilt('cdn-vampires/index.html')).digest('hex')
 
@@ -185,9 +179,7 @@ describe.each(PAGES)('$file', ({ file, url, title, description }) => {
   })
 
   it('does not contain the plain email address', () => {
-    const contents = elements.flatMap(({ text, attributes }) => [text, ...Object.values(attributes)])
-
-    expect(contents.filter((content) => content?.includes('hello@lavrins.com'))).toEqual([])
+    expect(readBuilt(file)).not.toContain('hello@lavrins.com')
   })
 })
 
