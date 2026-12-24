@@ -21,10 +21,11 @@
     "preview": "astro preview",
     "check:types": "astro sync && node node_modules/@typescript/native/bin/tsc --noEmit --runExternalCode",
     "test": "npm run check:types && npm run build && vitest run",
-    "format": "prettier --write . && npm run lint:scripts -- --fix",
+    "format": "prettier --write . && npm run lint:scripts -- --fix && npm run lint:styles -- --fix",
     "format:check": "prettier --check .",
-    "lint": "npm run lint:scripts",
-    "lint:scripts": "eslint --max-warnings 0"
+    "lint": "npm run lint:scripts && npm run lint:styles",
+    "lint:scripts": "eslint --max-warnings 0",
+    "lint:styles": "stylelint \"**/*.{css,scss}\" --ignore-path .gitignore --max-warnings 0"
   },
   "dependencies": {
     "@astrojs/react": "7.1.11",
@@ -56,6 +57,10 @@
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
     "sass-embedded": "1.109.0",
+    "stylelint": "18.3.0",
+    "stylelint-config-standard-scss": "18.0.0",
+    "stylelint-prettier": "5.1.0",
+    "stylelint-scss": "7.5.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0",
     "vitest": "5.1.2"
