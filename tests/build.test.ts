@@ -1,12 +1,14 @@
 import { createHash } from 'node:crypto'
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { DOMParser, onErrorStopParsing } from '@xmldom/xmldom'
 import { type DefaultTreeAdapterTypes, parse } from 'parse5'
 import { describe, expect, it } from 'vitest'
 
 import { DIST } from './dist.ts'
 import { getPagePath, listPages } from '../scripts/parity/pages.ts'
+import { SOCIAL } from '../src/data/site.ts'
 import { EMAIL_SALT } from '../src/views/home/Email/Email.script.ts'
 import { WORKS } from '../src/views/home/Works/Works.data.ts'
 
@@ -40,15 +42,16 @@ const FIXED_FILES = [
 
 type Element = DefaultTreeAdapterTypes.Element
 
-const FILES = readdirSync(DIST, { recursive: true, withFileTypes: true })
+const files = readdirSync(DIST, { recursive: true, withFileTypes: true })
   .filter((entry) => !entry.isDirectory())
   .map((entry) => relative(DIST, join(entry.parentPath, entry.name)))
 
-const ALL_PAGES = listPages(DIST).map((file) => ({
+const allPages = listPages(DIST).map((file) => ({
   file,
   path: getPagePath(file),
+  url: new URL(getPagePath(file), ORIGIN).href,
 }))
-const PAGES = ALL_PAGES.filter(({ file }) => file !== STANDALONE_PAGE)
+const pages = allPages.filter(({ file }) => file !== STANDALONE_PAGE)
 
 const readBuilt = (path: string) => readFileSync(DIST + path, 'utf8')
 
@@ -81,9 +84,19 @@ const readImage = async (url: string, root: string) =>
     ? new Uint8Array(await (await fetch(url)).arrayBuffer())
     : readFileSync(join(root, decodeURIComponent(url)))
 
+const isReact = (code: string) =>
+  /react\.(?:transitional\.)?element|react\.dev\/errors/i.test(code)
+
 describe('build output', () => {
   it('keeps files with fixed URLs', () => {
-    expect(FIXED_FILES.filter((path) => !FILES.includes(path))).toEqual([])
+    expect(FIXED_FILES.filter((path) => !files.includes(path))).toEqual([])
+  })
+
+  it('has no hidden files, because CI does not deploy them', () => {
+    // The only exception, see `AGENTS.md`
+    expect(files.filter((path) => /(?:^|\/)\./.test(path))).toEqual([
+      '.htaccess',
+    ])
   })
 
   it('keeps the standalone /cdn-vampires/ page byte-identical', () => {
@@ -92,25 +105,41 @@ describe('build output', () => {
     )
   })
 
-  it('shows every work with its image', async () => {
+  it('shows every work with its image, in the same order', async () => {
     const images = parsePage('index.html').filter(
       ({ tagName }) => tagName === 'img',
     )
     const shown = await Promise.all(
-      images.map(async (image) => ({
-        title: getAttribute(image, 'alt'),
-        content: hash(await readImage(getAttribute(image, 'src') ?? '', DIST)),
-      })),
+      images.map(async (image) => {
+        const content = await readImage(getAttribute(image, 'src') ?? '', DIST)
+
+        return `${getAttribute(image, 'alt')} ${hash(content)}`
+      }),
     )
     // Vitest imports images by their paths in `src/`, only the build has the final URLs
     const expected = await Promise.all(
-      WORKS.map(async ({ title, image }) => ({
-        title,
-        content: hash(await readImage(image, ROOT)),
-      })),
+      WORKS.map(
+        async ({ title, image }) =>
+          `${title} ${hash(await readImage(image, ROOT))}`,
+      ),
     )
 
-    expect(shown).toEqual(expect.arrayContaining(expected))
+    // The page can have other images too
+    expect(shown.filter((image) => expected.includes(image))).toEqual(expected)
+  })
+
+  it('links to social profiles', () => {
+    const { github, linkedin, twitter } = SOCIAL
+    const listUrls = (tagName: string) =>
+      parsePage('index.html')
+        .filter((element) => element.tagName === tagName)
+        .flatMap(listElements)
+        .map((element) => getAttribute(element, 'href'))
+
+    expect(listUrls('main')).toContain(github.url)
+    expect(listUrls('footer')).toEqual(
+      expect.arrayContaining([github.url, linkedin.url, twitter.url]),
+    )
   })
 
   it('does not publish archived works', () => {
@@ -119,7 +148,7 @@ describe('build output', () => {
       encoding: 'utf8',
     }).filter((path) => /\.(?:avif|gif|jpe?g|png|svg|webp)$/i.test(path))
     const published = new Set(
-      FILES.map((path) => hash(readFileSync(DIST + path))),
+      files.map((path) => hash(readFileSync(DIST + path))),
     )
 
     expect(archived).not.toEqual([])
@@ -132,7 +161,8 @@ describe('build output', () => {
   })
 
   it('has CSS which old browsers support', () => {
-    const css = FILES.filter((path) => path.endsWith('.css'))
+    const css = files
+      .filter((path) => path.endsWith('.css'))
       .map(readBuilt)
       .join('')
     const queries = css.match(/@media[^{]+/g) ?? []
@@ -143,25 +173,35 @@ describe('build output', () => {
     expect(css).toMatch(/[{;]-webkit-text-size-adjust:100%/)
   })
 
+  it('has scripts without React', () => {
+    expect(
+      files.filter((path) => path.endsWith('.js') && isReact(readBuilt(path))),
+    ).toEqual([])
+  })
+
   it('has a sitemap with every page except the 404 one', () => {
-    const sitemap = readBuilt('sitemap.xml')
-    const listValues = (tag: string) =>
-      [...sitemap.matchAll(new RegExp(`<${tag}>(.*?)</${tag}>`, 'g'))].map(
-        ([, value]) => value,
+    const sitemap = new DOMParser({
+      onError: onErrorStopParsing,
+    }).parseFromString(readBuilt('sitemap.xml'), 'text/xml')
+    const listValues = (tagName: string) =>
+      [...sitemap.getElementsByTagName(tagName)].map(
+        ({ textContent }) => textContent ?? '',
       )
-    const urls = PAGES.filter(({ file }) => file !== '404.html').map(
-      ({ path }) => ORIGIN + path,
-    )
+    const urls = pages
+      .filter(({ file }) => file !== '404.html')
+      .map(({ url }) => url)
+    const builtAt = statSync(`${DIST}sitemap.xml`).mtimeMs
 
     expect(listValues('loc').toSorted()).toEqual(urls.toSorted())
-    expect(listValues('lastmod')).toEqual(
-      urls.map(() => expect.stringMatching(/^\d{4}-\d\d-\d\dT[\d:.]+Z$/)),
-    )
+    expect(
+      listValues('lastmod').map(
+        (date) => Math.abs(builtAt - Date.parse(date)) < 60_000,
+      ),
+    ).toEqual(urls.map(() => true))
   })
 })
 
-describe.each(PAGES)('$path', ({ file, path }) => {
-  const url = ORIGIN + path
+describe.each(pages)('$path', ({ file, url }) => {
   const elements = parsePage(file)
 
   const listByTag = (tagName: string) =>
@@ -185,12 +225,21 @@ describe.each(PAGES)('$path', ({ file, path }) => {
   it('has URLs in its head which match where its file is', () => {
     expect({
       canonical: listLinks('canonical'),
-      alternate: [...new Set(listLinks('alternate'))],
+      alternate: listByTag('link')
+        .filter((link) => getAttribute(link, 'rel') === 'alternate')
+        .map((link) => [
+          getAttribute(link, 'hreflang'),
+          getAttribute(link, 'href'),
+        ])
+        .toSorted(),
       'og:url': listMeta('og:url'),
       'twitter:url': listMeta('twitter:url'),
     }).toEqual({
       canonical: [url],
-      alternate: [url],
+      alternate: [
+        ['en', url],
+        ['en-US', url],
+      ],
       'og:url': [url],
       'twitter:url': [url],
     })
@@ -219,6 +268,19 @@ describe.each(PAGES)('$path', ({ file, path }) => {
     })
   })
 
+  it('links to profiles of the person', () => {
+    expect(
+      listByTag('link')
+        .filter((link) => getAttribute(link, 'property') === 'sameAs')
+        .map((link) => getAttribute(link, 'href'))
+        .toSorted(),
+    ).toEqual(
+      Object.values(SOCIAL)
+        .map((social) => social.url)
+        .toSorted(),
+    )
+  })
+
   it('has one h1', () => {
     expect(listByTag('h1').map(getText)).toEqual([expect.stringMatching(/\S/)])
   })
@@ -228,9 +290,9 @@ describe.each(PAGES)('$path', ({ file, path }) => {
       .flatMap((element) => [
         getAttribute(element, 'src'),
         getAttribute(element, 'href'),
-        ...(getAttribute(element, 'srcset') ?? '')
-          .split(/,\s+/)
-          .map((candidate) => candidate.trim().split(/\s/)[0]),
+        ...(getAttribute(element, 'srcset')
+          ?.split(/,\s+/)
+          .map((candidate) => candidate.trim().split(/\s/)[0]) ?? []),
       ])
       .concat(listMeta('og:image'), listMeta('twitter:image'))
       .filter((reference) => reference !== undefined)
@@ -239,7 +301,7 @@ describe.each(PAGES)('$path', ({ file, path }) => {
 
         return (
           origin === ORIGIN &&
-          !FILES.includes(
+          !files.includes(
             decodeURIComponent(pathname)
               .slice(1)
               .replace(/(^|\/)$/, '$1index.html'),
@@ -251,16 +313,7 @@ describe.each(PAGES)('$path', ({ file, path }) => {
   })
 
   it('does not bring React to browsers', () => {
-    const codes = [
-      ...listByTag('script').map(getText),
-      ...FILES.filter((name) => name.endsWith('.js')).map(readBuilt),
-    ]
-
-    expect(
-      codes.filter((code) =>
-        /react\.(?:transitional\.)?element|react\.dev\/errors/i.test(code),
-      ),
-    ).toEqual([])
+    expect(listByTag('script').map(getText).filter(isReact)).toEqual([])
     expect(
       elements
         .map(({ tagName }) => tagName)
@@ -286,7 +339,7 @@ describe.each(PAGES)('$path', ({ file, path }) => {
   })
 })
 
-it.each(ALL_PAGES)('$path loads no third-party scripts', ({ file }) => {
+it.each(allPages)('$path loads no third-party scripts', ({ file }) => {
   const scripts = parsePage(file).filter(({ tagName }) => tagName === 'script')
 
   expect(
