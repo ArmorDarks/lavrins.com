@@ -1,5 +1,5 @@
+import { clsx } from 'clsx'
 import { EMAIL_SALT } from '../scripts/email'
-import { joinClassNames } from '../utils/classNames'
 
 interface EmailProps {
   user: string
@@ -10,7 +10,7 @@ interface EmailProps {
 /** Keeps the plain address out of the static HTML. `scripts/email.ts` restores the link before it's used */
 export const Email = ({ user, domain, isLarge = false }: EmailProps) => (
   <a
-    className={joinClassNames(
+    className={clsx(
       'js-metrica-email',
       isLarge && 'h-text--underline0 h-text--em+ h-extra-h@tablet h-extra-h+@tablet-ls h-text--tracked25@tablet',
     )}

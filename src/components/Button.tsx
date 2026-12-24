@@ -1,8 +1,8 @@
 import type { ComponentProps } from 'react'
-import { joinClassNames } from '../utils/classNames'
+import { clsx } from 'clsx'
 
 export const Button = ({ className, children, ...props }: ComponentProps<'a'>) => (
-  <a className={joinClassNames('Btn Btn+ Btn--wide', className)} {...props}>
+  <a className={clsx('Btn Btn+ Btn--wide', className)} {...props}>
     {children}
   </a>
 )

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { joinClassNames } from '../utils/classNames'
+import { clsx } from 'clsx'
 
 interface SectionProps {
   as?: 'section' | 'header' | 'footer' | 'div'
@@ -16,7 +16,7 @@ export const Section = ({
   contentClassName,
   children,
 }: SectionProps) => (
-  <Tag className={joinClassNames('Wrapper', className)} style={{ minHeight }}>
-    <div className={joinClassNames('Wrapper__content', contentClassName)}>{children}</div>
+  <Tag className={clsx('Wrapper', className)} style={{ minHeight }}>
+    <div className={clsx('Wrapper__content', contentClassName)}>{children}</div>
   </Tag>
 )
