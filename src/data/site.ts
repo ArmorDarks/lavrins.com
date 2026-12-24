@@ -23,8 +23,3 @@ export const SOCIAL = {
     image: '/assets/images/social/facebook.png',
   },
 } as const
-
-export const CONTACTS = {
-  /** Kept in two parts, so that the plain address never ends up in the static HTML */
-  email: { user: 'hello', domain: 'lavrins.com' },
-} as const
