@@ -1,20 +1,23 @@
-// Usage: node scripts/parity/behavior.mjs <dir>
+// Usage: node scripts/parity/behavior.ts <dir>
 // Checks that the email link of a static build opens the address which it shows, however people use the link.
 // Looks at one build instead of comparing two, because the old site opens a wrong address by keyboard.
 import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
-import { chromium } from 'playwright'
+import { chromium, type Locator } from 'playwright'
 
 const [dir] = process.argv.slice(2)
-const MIME = {
+
+if (!dir) throw new Error('Usage: node scripts/parity/behavior.ts <dir>')
+
+const MIME: Record<string, string> = {
   '.html': 'text/html',
   '.css': 'text/css',
   '.js': 'text/javascript',
 }
 
 const server = http.createServer((req, res) => {
-  const [url] = req.url.split('?')
+  const [url = ''] = (req.url ?? '').split('?')
   const file = path.join(
     dir,
     decodeURIComponent(url),
@@ -29,22 +32,30 @@ const server = http.createServer((req, res) => {
   })
 })
 
-await new Promise((resolve) => server.listen(0, resolve))
+await new Promise<void>((resolve) => server.listen(0, resolve))
+
+const address = server.address()
+
+if (!address || typeof address === 'string')
+  throw new Error('Server has no port')
 
 /** Every way to use the link. Reads the address before a click too, because people copy it and see it in the status bar */
-const ACTIONS = {
+const ACTIONS: Record<string, (link: Locator) => Promise<void>> = {
   hover: (link) => link.hover(),
   focus: (link) => link.focus(),
   'mouse click': (link) => link.click(),
   tap: (link) => link.tap(),
   'Enter key': (link) => link.press('Enter'),
   'click without pointer and focus': (link) =>
-    link.evaluate((element) => element.click()),
+    link.evaluate((element: HTMLAnchorElement) => element.click()),
 }
 
 const browser = await chromium.launch()
 
-const check = async ([name, act]) => {
+const check = async ([name, act]: [
+  string,
+  (link: Locator) => Promise<void>,
+]) => {
   const context = await browser.newContext({ hasTouch: true })
 
   context.setDefaultTimeout(5000)
@@ -58,15 +69,17 @@ const check = async ([name, act]) => {
   )
   const page = await context.newPage()
 
-  await page.goto(`http://localhost:${server.address().port}/`)
+  await page.goto(`http://localhost:${address.port}/`)
   const link = page.locator('a[href^="mailto:"]')
 
   await act(link)
   // `innerText` skips the hidden text, which is there to confuse spam bots
-  const [actual, expected] = await link.evaluate((element) => [
-    element.href,
-    `mailto:${element.innerText}`,
-  ])
+  const { actual, expected } = await link.evaluate(
+    (element: HTMLAnchorElement) => ({
+      actual: element.href,
+      expected: `mailto:${element.innerText}`,
+    }),
+  )
   const isRight = actual === expected
 
   console.log(

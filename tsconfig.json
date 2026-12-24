@@ -5,6 +5,7 @@
     // Goes first, because `tsconfig.app.json` reaches the same files through imports, but with types of Node.js
     { "path": "./tsconfig.browser.json" },
     { "path": "./tsconfig.app.json" },
-    { "path": "./tsconfig.node.json" }
+    { "path": "./tsconfig.node.json" },
+    { "path": "./tsconfig.parity.json" }
   ]
 }

@@ -8,7 +8,6 @@ import { createNodeResolver, importX } from 'eslint-plugin-import-x'
 import a11yPlugin from 'eslint-plugin-jsx-a11y-x'
 import storybookPlugin from 'eslint-plugin-storybook'
 import { defineConfig, includeIgnoreFile } from 'eslint/config'
-import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default defineConfig(
@@ -28,11 +27,6 @@ export default defineConfig(
       ],
       '@typescript-eslint/no-non-null-assertion': 'error',
     },
-  },
-  {
-    // Parity scripts run in Node.js, but pass functions to the browser
-    files: ['scripts/**/*.mjs'],
-    languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {
     // Rules which need types. Scripts of `.astro` files are separate virtual files, which TypeScript doesn't know
@@ -79,7 +73,7 @@ export default defineConfig(
       },
       'import-x/resolver-next': [
         createNodeResolver({
-          extensions: ['.ts', '.tsx', '.astro', '.mjs', '.js', '.json'],
+          extensions: ['.ts', '.tsx', '.astro', '.js', '.json'],
         }),
       ],
     },

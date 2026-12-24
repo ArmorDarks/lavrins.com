@@ -1,4 +1,4 @@
-// Usage: node scripts/parity/html.mjs <baseDir> <headDir>
+// Usage: node scripts/parity/html.ts <baseDir> <headDir>
 // Compares parsed HTML as ordered trees and prints the difference. Any mismatch fails.
 // Ignores only what parsing makes meaningless or what changes in every build: order of attributes, amount of whitespace,
 // formatting of inline styles, and hashes in URLs of assets.
@@ -6,12 +6,21 @@ import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { parse } from 'parse5'
+import {
+  defaultTreeAdapter,
+  type DefaultTreeAdapterTypes,
+  parse,
+  type Token,
+} from 'parse5'
 
 const [base, head] = process.argv.slice(2)
+
+if (!base || !head)
+  throw new Error('Usage: node scripts/parity/html.ts <baseDir> <headDir>')
+
 const PAGES = ['index.html', '404.html', 'cdn-vampires/index.html']
 
-const normalizeAttribute = ({ name, value }) => {
+const normalizeAttribute = ({ name, value }: Token.Attribute) => {
   if (name === 'style')
     return value
       .trim()
@@ -29,21 +38,22 @@ const normalizeAttribute = ({ name, value }) => {
 }
 
 /** A line per node, indented by its depth, so that moving a node into another one is a difference too */
-const print = (node, depth = 0) => {
+const print = (node: DefaultTreeAdapterTypes.Node, depth = 0): string[] => {
   const indent = '  '.repeat(depth)
 
-  if (node.nodeName === '#text') {
+  if (defaultTreeAdapter.isTextNode(node)) {
     const text = node.value.replace(/[ \n\t]+/g, ' ').trim()
 
     return text ? [indent + text] : []
   }
 
-  if (node.nodeName === '#comment')
+  if (defaultTreeAdapter.isCommentNode(node))
     return [`${indent}<!--${node.data.replace(/\s+/g, ' ')}-->`]
 
-  if (node.nodeName === '#documentType') return [`<!doctype ${node.name}>`]
+  if (defaultTreeAdapter.isDocumentTypeNode(node))
+    return [`<!doctype ${node.name}>`]
 
-  const attributes = (node.attrs ?? [])
+  const attributes = ('attrs' in node ? node.attrs : [])
     .map((attribute) => ` ${attribute.name}="${normalizeAttribute(attribute)}"`)
     .sort()
 
@@ -55,10 +65,7 @@ const print = (node, depth = 0) => {
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'parity-'))
 
-for (const [name, dir] of [
-  ['base', base],
-  ['head', head],
-]) {
+for (const [name, dir] of Object.entries({ base, head })) {
   for (const page of PAGES) {
     const file = path.join(temp, name, page)
 

@@ -1,4 +1,4 @@
-// Usage: node scripts/parity/visual.mjs <baseDir> <headDir> [outDir]
+// Usage: node scripts/parity/visual.ts <baseDir> <headDir> [outDir]
 // Pixel-compares two static builds. If both contain Storybook's index.json, compares stories instead of pages.
 // Local files which fail to load and images which fail to decode count as differences, even when both builds have them.
 import fs from 'node:fs'
@@ -7,11 +7,23 @@ import path from 'node:path'
 import pixelmatch from 'pixelmatch'
 import { chromium } from 'playwright'
 import { PNG } from 'pngjs'
+import type { StoryIndex } from 'storybook/internal/types'
+
+interface StaticServer {
+  server: http.Server
+  origin: string
+}
 
 const [base, head, out = '.parity'] = process.argv.slice(2)
+
+if (!base || !head)
+  throw new Error(
+    'Usage: node scripts/parity/visual.ts <baseDir> <headDir> [outDir]',
+  )
+
 const WIDTHS = [360, 719, 720, 959, 960, 1440] // both sides of the 720px and 960px breakpoints
 const PAGES = ['/', '/404.html', '/cdn-vampires/']
-const MIME = {
+const MIME: Record<string, string> = {
   '.html': 'text/html',
   '.css': 'text/css',
   '.js': 'text/javascript',
@@ -19,10 +31,11 @@ const MIME = {
   '.json': 'application/json',
 }
 
-const serve = (dir) =>
-  new Promise((resolve) => {
+const serve = (dir: string) =>
+  new Promise<StaticServer>((resolve) => {
     const server = http.createServer((req, res) => {
-      let file = path.join(dir, decodeURIComponent(req.url.split('?')[0]))
+      const [url = ''] = (req.url ?? '').split('?')
+      let file = path.join(dir, decodeURIComponent(url))
 
       if (file.endsWith('/')) file += 'index.html'
 
@@ -35,17 +48,24 @@ const serve = (dir) =>
       })
     })
 
-    server.listen(0, () =>
-      resolve({ server, origin: `http://localhost:${server.address().port}` }),
-    )
+    server.listen(0, () => {
+      const address = server.address()
+
+      if (!address || typeof address === 'string')
+        throw new Error('Server has no port')
+
+      resolve({ server, origin: `http://localhost:${address.port}` })
+    })
   })
 
-const storiesOf = (dir) => {
+const storiesOf = (dir: string) => {
   const file = path.join(dir, 'index.json')
 
   if (!fs.existsSync(file)) return null
 
-  return Object.values(JSON.parse(fs.readFileSync(file, 'utf8')).entries)
+  const index: StoryIndex = JSON.parse(fs.readFileSync(file, 'utf8'))
+
+  return Object.values(index.entries)
     .filter((e) => e.type === 'story')
     .map((e) => e.id)
 }
@@ -69,10 +89,10 @@ const missing =
     : []
 
 const browser = await chromium.launch()
-const problems = new Set()
+const problems = new Set<string>()
 
 fs.mkdirSync(out, { recursive: true })
-const shoot = async (dir) => {
+const shoot = async (dir: string) => {
   const { server, origin } = await serve(dir)
   const context = await browser.newContext({ reducedMotion: 'reduce' })
 
@@ -81,7 +101,7 @@ const shoot = async (dir) => {
     (url) => url.hostname !== 'localhost',
     (route) => route.abort(),
   )
-  const shots = new Map()
+  const shots = new Map<string, Buffer>()
 
   for (const target of targets) {
     for (const width of WIDTHS) {
@@ -126,7 +146,7 @@ const shoot = async (dir) => {
           ),
         )
 
-        return results.filter(Boolean)
+        return results.filter((src) => src !== null)
       })
 
       broken.forEach((src) =>
@@ -154,8 +174,12 @@ let failures = missing.length + problems.size
 problems.forEach((problem) => console.log(`PROBLEM ${problem}`))
 missing.forEach((id) => console.log(`MISSING story ${id}`))
 for (const [name, buffer] of a) {
+  const headBuffer = b.get(name)
+
+  if (!headBuffer) throw new Error(`No screenshot: ${name}`)
+
   const x = PNG.sync.read(buffer)
-  const y = PNG.sync.read(b.get(name))
+  const y = PNG.sync.read(headBuffer)
   const isSameSize = x.width === y.width && x.height === y.height
   const diff = new PNG({ width: x.width, height: x.height })
   const pixels = isSameSize
@@ -169,7 +193,7 @@ for (const [name, buffer] of a) {
 
   failures++
   fs.writeFileSync(path.join(out, `${name}.base.png`), buffer)
-  fs.writeFileSync(path.join(out, `${name}.head.png`), b.get(name))
+  fs.writeFileSync(path.join(out, `${name}.head.png`), headBuffer)
 
   if (isSameSize)
     fs.writeFileSync(path.join(out, `${name}.diff.png`), PNG.sync.write(diff))
