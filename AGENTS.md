@@ -315,4 +315,4 @@ A PR which makes a passage of `README.md` or this file wrong also corrects it. A
 - **There are two TypeScript packages.** `typescript` is version 6, because typescript-eslint doesn't support newer ones. `@typescript/native` is version 7, which checks types, including `.astro` files, and generates prop tables in Storybook. Both have a `tsc` command, so don't run `npx tsc`, use `npm run check:types`. Once typescript-eslint supports TypeScript 7, keep only `typescript`.
 - **Type checks need `--runExternalCode`**, because TypeScript reads `.astro` files through a content mapper from `node_modules`. It's set up in `contentMappers` of `tsconfig.app.json`.
 - **`public/.htaccess` never reaches the server**: the CI artifact skips hidden files. Changing it changes nothing in production.
-- **Never add anything to the `build` artifact in CI** besides the site: its whole content gets deployed. Storybook has its own artifact.
+- **Never add anything to the `build` artifact in CI** besides the site: its whole content gets deployed.
