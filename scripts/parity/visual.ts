@@ -73,11 +73,13 @@ const baseStories = storiesOf(base)
 const headStories = storiesOf(head)
 const targets =
   baseStories && headStories
-    ? baseStories.map((id) => ({
-        name: id,
-        url: `/iframe.html?id=${id}&viewMode=story`,
-        story: true,
-      }))
+    ? baseStories
+        .filter((id) => headStories.includes(id))
+        .map((id) => ({
+          name: id,
+          url: `/iframe.html?id=${id}&viewMode=story`,
+          story: true,
+        }))
     : PAGES.map((url) => ({
         name: url.replace(/\W+/g, '_'),
         url,
