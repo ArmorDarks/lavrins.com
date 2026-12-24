@@ -1,3 +1,18 @@
+import catBaseWebsitePrototype from './images/CatBase-website-prototype.jpg?url'
+import cFosSpeedLanding from './images/cFosSpeed-landing.jpg?url'
+import fasenergoWebsiteIteration from './images/Fasenergo-website-iteration.jpg?url'
+import mortalOnlineLanding from './images/Mortal-Online-landing.jpg?url'
+import pwrRadarPrototype from './images/PWR-Radar-prototype.jpg?url'
+import pwrRadarWebsite from './images/PWR-Radar-website.jpg?url'
+import tgsWebsiteMindmap from './images/TGS-website-mindmap.jpg?url'
+import zelenkaIdeation from './images/Zelenka-ideation.jpg?url'
+import zelenkaNewOrder from './images/Zelenka-new-order.jpg?url'
+import zelenkaOrderFlow from './images/Zelenka-order-flow.jpg?url'
+import zelenkaOrderProcess from './images/Zelenka-order-process.jpg?url'
+import zelenkaRawWireframes from './images/Zelenka-raw-wireframes.jpg?url'
+import zelenkaWebsite from './images/Zelenka-website.jpg?url'
+import zelenkaWireframes from './images/Zelenka-wireframes.jpg?url'
+
 interface Work {
   title: string
   image: string
@@ -6,58 +21,58 @@ interface Work {
 export const WORKS = [
   {
     title: 'Zelenka ideation',
-    image: '/assets/images/works/Zelenka-ideation.jpg',
+    image: zelenkaIdeation,
   },
   {
     title: 'TGS website mindmap',
-    image: '/assets/images/works/TGS-website-mindmap.jpg',
+    image: tgsWebsiteMindmap,
   },
   {
     title: 'Zelenka order process',
-    image: '/assets/images/works/Zelenka-order-process.jpg',
+    image: zelenkaOrderProcess,
   },
   {
     title: 'Zelenka order flow',
-    image: '/assets/images/works/Zelenka-order-flow.jpg',
+    image: zelenkaOrderFlow,
   },
   {
     title: 'Zelenka raw wireframes',
-    image: '/assets/images/works/Zelenka-raw-wireframes.jpg',
+    image: zelenkaRawWireframes,
   },
   {
     title: 'CatBase website prototype',
-    image: '/assets/images/works/CatBase-website-prototype.jpg',
+    image: catBaseWebsitePrototype,
   },
   {
     title: 'Zelenka wireframes',
-    image: '/assets/images/works/Zelenka-wireframes.jpg',
+    image: zelenkaWireframes,
   },
   {
     title: 'PWR.Radar prototype',
-    image: '/assets/images/works/PWR-Radar-prototype.jpg',
+    image: pwrRadarPrototype,
   },
   {
     title: 'PWR.Radar website',
-    image: '/assets/images/works/PWR-Radar-website.jpg',
+    image: pwrRadarWebsite,
   },
   {
     title: 'Mortal Online landing',
-    image: '/assets/images/works/Mortal-Online-landing.jpg',
+    image: mortalOnlineLanding,
   },
   {
     title: 'cFosSpeed landing',
-    image: '/assets/images/works/cFosSpeed-landing.jpg',
+    image: cFosSpeedLanding,
   },
   {
     title: 'Zelenka order screen',
-    image: '/assets/images/works/Zelenka-new-order.jpg',
+    image: zelenkaNewOrder,
   },
   {
     title: 'Zelenka website',
-    image: '/assets/images/works/Zelenka-website.jpg',
+    image: zelenkaWebsite,
   },
   {
     title: 'Fasenergo website',
-    image: '/assets/images/works/Fasenergo-website-iteration.jpg',
+    image: fasenergoWebsiteIteration,
   },
 ] as const satisfies readonly Work[]

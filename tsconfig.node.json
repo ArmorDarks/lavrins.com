@@ -4,7 +4,8 @@
   "compilerOptions": {
     "tsBuildInfoFile": "node_modules/.cache/tsc/node.tsbuildinfo",
     "lib": ["ESNext"],
-    "types": ["node"],
+    // Tests import data of components, which imports images. Types of Vite describe such imports
+    "types": ["node", "vite/client"],
     // Node.js loads most of these files directly, so relative imports need extensions
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
