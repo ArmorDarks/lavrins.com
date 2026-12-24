@@ -1,5 +1,4 @@
-import { clsx } from 'clsx'
-import { EMAIL_SALT } from '../scripts/email'
+import { EMAIL_SALT } from './Email.script'
 
 interface EmailProps {
   user: string
@@ -7,13 +6,14 @@ interface EmailProps {
   isLarge?: boolean
 }
 
-/** Keeps the plain address out of the static HTML. `scripts/email.ts` restores the link before it's used */
+/** Keeps the plain address out of the static HTML. `Email.script.ts` restores the link before it's used */
 export const Email = ({ user, domain, isLarge = false }: EmailProps) => (
   <a
-    className={clsx(
-      'js-metrica-email',
-      isLarge && 'h-text--underline0 h-text--em+ h-extra-h@tablet h-extra-h+@tablet-ls h-text--tracked25@tablet',
-    )}
+    className={
+      isLarge
+        ? 'h-text--underline0 h-text--em+ h-extra-h@tablet h-extra-h+@tablet-ls h-text--tracked25@tablet'
+        : undefined
+    }
     href={`mailto:${user}${EMAIL_SALT}@${EMAIL_SALT}${domain}`}
   >
     {user}

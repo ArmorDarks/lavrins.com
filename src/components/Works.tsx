@@ -15,7 +15,7 @@ export const Works = () => (
 
     <p className="h-align--center h-margin-top++">
       <Button
-        className="js-metrica-open-source h-text--em+--- h-h2@tablet h-font-weight--lighter"
+        className="h-text--em+--- h-h2@tablet h-font-weight--lighter"
         href={SOCIAL.github.url}
         target="_blank"
         rel="noopener"

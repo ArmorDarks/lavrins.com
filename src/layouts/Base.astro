@@ -1,9 +1,7 @@
 ---
 import '../styles/style.scss'
-import Analytics from '../components/Analytics.astro'
 import Seo from '../components/Seo.astro'
 import { SITE } from '../data/site'
-import earlyScript from '../scripts/early?inline-script'
 
 interface Props {
   title: string
@@ -19,11 +17,6 @@ const { title, description, path, class: className } = Astro.props
 <html class:list={['t-base', 'no-js', className]} lang="en-US" vocab="https://schema.org/">
   <head>
     <meta charset="utf-8">
-    {/*
-      Has to run before the content appears, while Astro's own scripts wait until the whole page is parsed.
-      Goes before stylesheets, because browsers don't run scripts until preceding stylesheets load.
-    */}
-    <script is:inline set:html={earlyScript}></script>
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1">
 
@@ -52,6 +45,5 @@ const { title, description, path, class: className } = Astro.props
 
       jumpToHash()
     </script>
-    <Analytics />
   </body>
 </html>

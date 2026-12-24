@@ -55,9 +55,6 @@ const FILES = [
   'sitemap.xml',
 ]
 
-/** Unique parts of code of every script, in the order in which they have to run */
-const SCRIPTS = ['CLICK_EMAIL', 'requestAnimationFrame', 'google-analytics.com/analytics.js', 'mc.yandex.ru/metrika/watch.js']
-
 const PAGES = [
   {
     file: 'index.html',
@@ -74,6 +71,8 @@ const PAGES = [
       'https://github.com/ArmorDarks',
     ],
     images: WORKS.map(({ image, title }) => [image, title]),
+    /** Unique parts of code of every script, in the order in which they run */
+    scripts: ['pointerover', 'requestAnimationFrame'],
   },
   {
     file: '404.html',
@@ -84,6 +83,7 @@ const PAGES = [
     mainText: '404 404 404 I tried hard, but did not find that page Maybe go to the main?',
     links: ['/'],
     images: [],
+    scripts: ['requestAnimationFrame'],
   },
 ]
 
@@ -136,7 +136,7 @@ describe('build output', () => {
   })
 })
 
-describe.each(PAGES)('$file', ({ file, url, title, description, headings, mainText, links, images }) => {
+describe.each(PAGES)('$file', ({ file, url, title, description, headings, mainText, links, images, scripts }) => {
   const elements = listElements(parse(readBuilt(file), { scriptingEnabled: false }))
 
   const listByTag = (tagName: string) => elements.filter((element) => element.tagName === tagName)
@@ -222,21 +222,14 @@ describe.each(PAGES)('$file', ({ file, url, title, description, headings, mainTe
   })
 
   it('has the expected scripts, without React', () => {
-    const scripts = listByTag('script').map((script) => {
+    const codes = listByTag('script').map((script) => {
       const src = getAttribute(script, 'src')
       return src?.startsWith('/') ? readBuilt(src.slice(1)) : (src ?? getText(script))
     })
 
-    expect(scripts.map((code) => SCRIPTS.filter((part) => code.includes(part)))).toEqual(SCRIPTS.map((part) => [part]))
-    expect(scripts.filter((code) => /react\.(transitional\.)?element|react\.dev\/errors/i.test(code))).toEqual([])
+    expect(codes.map((code) => scripts.filter((part) => code.includes(part)))).toEqual(scripts.map((part) => [part]))
+    expect(codes.filter((code) => /react\.(transitional\.)?element|react\.dev\/errors/i.test(code))).toEqual([])
     expect(elements.filter(({ tagName }) => tagName.startsWith('astro-'))).toEqual([])
-  })
-
-  it('handles errors and clicks before the content appears', () => {
-    const [script] = listByTag('script')
-
-    expect(script?.attrs).toEqual([])
-    expect(script?.parentNode?.nodeName).toBe('head')
   })
 
   it('does not preload images', () => {
@@ -246,6 +239,17 @@ describe.each(PAGES)('$file', ({ file, url, title, description, headings, mainTe
   it('does not contain the plain email address', () => {
     expect(readBuilt(file)).not.toContain('hello@lavrins.com')
   })
+})
+
+it.each(FILES.filter((path) => path.endsWith('.html')))('%s loads no third-party scripts', (path) => {
+  const scripts = listElements(parse(readBuilt(path), { scriptingEnabled: false })).filter(
+    ({ tagName }) => tagName === 'script',
+  )
+  const sources = scripts.map((script) => getAttribute(script, 'src') ?? '/')
+
+  expect(sources.filter((src) => new URL(src, 'https://lavrins.com').origin !== 'https://lavrins.com')).toEqual([])
+  // Snippets of analytics services are inline, and add the real script by its URL
+  expect(scripts.map(getText).filter((code) => /['"`](https?:)?\/\/\w/.test(code))).toEqual([])
 })
 
 it('has a sitemap with only the main page, modified at the build time', () => {

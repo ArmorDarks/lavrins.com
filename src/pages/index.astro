@@ -9,5 +9,12 @@ import Base from '../layouts/Base.astro'
 <Base title="Sergii Lavrin — Design & Software Development" description={SITE.description} path="/">
   <Hero slot="header" />
   <Works />
-  <Footer slot="footer" />
+  <Fragment slot="footer">
+    <Footer />
+    <script>
+      import { restoreEmails } from '../components/Email.script'
+
+      restoreEmails()
+    </script>
+  </Fragment>
 </Base>

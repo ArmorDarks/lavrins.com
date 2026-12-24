@@ -3,8 +3,6 @@ export const SITE = {
   description: 'Personal website of Sergii Lavrin, a Product Designer & Software Developer',
   homepage: 'https://lavrins.com',
   themeColor: '#141616',
-  googleAnalyticsId: 'UA-38994317-7',
-  yandexMetrikaId: '46733736',
 } as const
 
 export const SOCIAL = {

@@ -27,7 +27,7 @@ Prefer existing npm scripts from `package.json` instead of running tools directl
 
 ### Parity Scripts
 
-They compare two builds and exit with 1 when something differs. Run them after any change of markup, styles or scripts. A difference can be intentional, but every one has to be explained in the PR.
+They compare two builds, except for `behavior.mjs`, and exit with 1 when something differs. Run them after any change of markup, styles or scripts. A difference can be intentional, but every one has to be explained in the PR.
 
 ```bash
 npx playwright install chromium                    # Once
@@ -36,7 +36,7 @@ gh run download <run-id> -n build -D <baseDir>     # Its build, which is what pr
 
 node scripts/parity/visual.mjs <baseDir> dist      # Pixels, on both sides of every breakpoint
 node scripts/parity/html.mjs <baseDir> dist        # Parsed HTML, including the order of elements and classes
-node scripts/parity/behavior.mjs <baseDir> dist    # Analytics events, the email link, jump to a hash
+node scripts/parity/behavior.mjs dist              # The email link by mouse, touch and keyboard. Checks a single build
 ```
 
 - The bar is 0 different pixels. Don't raise the threshold or drop a page or a width to pass.
@@ -51,7 +51,6 @@ node scripts/parity/behavior.mjs <baseDir> dist    # Analytics events, the email
 - Use `zod` for runtime validation of unknown input. Nothing in the project decodes unknown input today, so it isn't installed. Add it with the first real use, not earlier
 - Mark temporary solutions with `@todo` comments explaining why
 - Add a comment explaining the reason for every `preventDefault()` or `stopPropagation()` call
-- Verify that analytics events are still sent when changing markup or scripts they depend on. Ask before changing or removing an event
 
 ### When Removing Code
 
@@ -59,7 +58,7 @@ Check if removed functions, constants, styles or files are used elsewhere and cl
 
 ### When Renaming
 
-Keep one term per concept everywhere: data key, component prop, CSS class, analytics goal. TypeScript does not read `.scss` files, class names in markup, or strings in inline scripts, so a rename that stops at the type-checked files compiles and then fails at runtime. Grep the raw string across every file type before calling the rename done.
+Keep one term per concept everywhere: data key, component prop, CSS class. TypeScript does not read `.scss` files, class names in markup, or strings in scripts, so a rename that stops at the type-checked files compiles and then fails at runtime. Grep the raw string across every file type before calling the rename done.
 
 ### Never Do
 
@@ -145,9 +144,9 @@ Keep one term per concept everywhere: data key, component prop, CSS class, analy
 
 ### Components
 
-- **`.tsx` for components, `.astro` for pages and layouts** - Everything visible is a React component. Astro files hold only what React can't: routes, the document shell, head tags (`Seo`) and inline snippets (`Analytics`).
+- **`.tsx` for components, `.astro` for pages and layouts** - Everything visible is a React component. Astro files hold only what React can't: routes, the document shell and head tags (`Seo`).
 - **Function components with typed props** - Write `export const WorkCard = ({ title, image }: WorkCardProps) => …` with an `interface WorkCardProps` above it. To accept native attributes, extend `ComponentProps<'a'>` instead of listing them.
-- **No `client:*` directives** - Components render once, at build time, so state, effects and event handlers do nothing. Browser behavior goes to `src/scripts/`. Scripts must not import components, because that would ship React to visitors; code shared by both lives in the script.
+- **No `client:*` directives** - Components render once, at build time, so state, effects and event handlers do nothing. Browser behavior goes to `<Component>.script.ts` next to the component, and the page loads it with Astro's `<script>`. Scripts must not import components, because that would ship React to visitors; code shared by both lives in the script.
 - **Compose in React, not in Astro** - Children passed from an `.astro` file to a React component get wrapped into an extra `<astro-static-slot>` element, which breaks layout. Make a component for the whole block instead, like `Works`.
 - **Spaces between inline elements** - JSX drops line breaks between elements. Where the space is visible, add it explicitly with `{' '}`.
 - **Wrap `<img>` into `<picture>`** - Otherwise React adds a preload link for every image.
@@ -199,7 +198,7 @@ Keep one term per concept everywhere: data key, component prop, CSS class, analy
 
 ### Error Handling
 
-- **Error class names** - scoped to the code that throws, with the `Error` suffix: `AnalyticsError`, not a generic `HttpError`
+- **Error class names** - scoped to the code that throws, with the `Error` suffix: `SitemapError`, not a generic `HttpError`
 - **Error messages** - name the condition (`Connection timeout`), or, when wrapping a cause, the step that failed (`Loading counter`)
 - **Error variable name** - use `error`, not `err` or `e`
 - **Handle once** - either log an error or propagate it, not both. Logging is handling
@@ -256,7 +255,7 @@ Keep one term per concept everywhere: data key, component prop, CSS class, analy
 | ----------------- | -------------------------------------------------------------------------------- |
 | `src/pages/`      | Routes, including the `/sitemap.xml` endpoint                                    |
 | `src/layouts/`    | The document shell shared by pages                                               |
-| `src/components/` | React components, plus `Seo` and `Analytics`                                     |
+| `src/components/` | React components with their browser scripts, and `Seo`                            |
 | `src/scripts/`    | Code that runs in the browser                                                    |
 | `src/styles/`     | Global styles                                                                    |
 | `src/utils/`      | Helpers without knowledge of the site, a file per subject                        |
@@ -268,14 +267,14 @@ Keep one term per concept everywhere: data key, component prop, CSS class, analy
 ### Where Code Lives
 
 - **Group by purpose** - A folder holds one feature or concept, and files belonging to one component sit next to it rather than in folders sorted by kind.
-- **One named thing per file** - A file is named after the one thing it holds or the role it plays: `<Component>.tsx`, `<Component>.module.scss`. A lone helper, constant, or type doesn't get a file of its own.
+- **One named thing per file** - A file is named after the one thing it holds or the role it plays: `<Component>.tsx`, `<Component>.module.scss`, `<Component>.script.ts`. A lone helper, constant, or type doesn't get a file of its own.
 - **Code lives with what it's about** - A helper, constant, or type that only one file uses stays in that file. Code several files share sits at the narrowest scope that holds them.
 
 ### Things to Know
 
 - **Keep Astro's default `compressHTML: 'jsx'`.** With `true`, in `.astro` files whitespace in the source becomes whitespace between inline elements, so merely reformatting a file moves pixels.
 - **The oldest supported browsers are Chrome 80, Edge 80, Firefox 78 and Safari 14**, set in `astro.config.ts` for both CSS and JavaScript. Only syntax gets converted: an API which is newer than these browsers, like `replaceAll`, breaks the whole script there.
-- **`src/scripts/early.ts` runs before the content appears**, so that no click, email link or error is missed while the page still loads. It's bundled by the `?inline-script` import from `astro.config.ts`, because Astro's own `<script>` waits until the whole page is parsed. Keep only what can't wait there.
+- **The email link has a wrong address until `Email.script.ts` runs.** Every page with the `Email` component has to load it. Run `behavior.mjs` after changing either of them.
 - **Keep `sass-embedded` on 1.x** while Vite's peer dependency requires it. 2.x fails to install.
 - **`astro.config.ts` registers React without its browser part**, to keep the React runtime out of the build. A `client:*` directive would silently render a broken component, and a test catches it.
 - **The dev server serves `/cdn-vampires/` only as `/cdn-vampires/index.html`** and answers 404 without the file name. The build and `npm run preview` are fine.
