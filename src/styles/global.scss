@@ -45,7 +45,7 @@ html {
   background-color: $backgroundColor;
 
   font-family: Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  font-size: 18px;
+  font-size: $fontSize;
   font-weight: 300;
   line-height: $space;
   -webkit-font-smoothing: antialiased;
@@ -79,7 +79,7 @@ a {
 h1 {
   font-size: 48px;
   font-weight: inherit;
-  line-height: 1.275;
+  line-height: get-line-height(48px, $baseLines: 2);
 }
 
 ul {

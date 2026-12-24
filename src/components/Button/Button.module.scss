@@ -23,16 +23,16 @@
 
 .largeText {
   font-size: 1.5em;
-  line-height: calc(1.7 / 1.5); // Lines stay as tall as in the base text
+  line-height: get-line-height($fontSize * 1.5, $baseLines: 1);
 }
 
 .headline {
   font-size: 1.25em;
   font-weight: 100;
-  line-height: calc(1.7 / 1.25); // Lines stay as tall as in the base text
+  line-height: get-line-height($fontSize * 1.25, $baseLines: 1);
 
   @media screen and (min-width: $tablet) {
     font-size: 36px;
-    line-height: 1.7;
+    line-height: get-line-height(36px, $baseLines: 2);
   }
 }

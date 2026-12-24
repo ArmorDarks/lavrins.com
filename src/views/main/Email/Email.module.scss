@@ -7,18 +7,18 @@
 
 .isLarge {
   font-size: 2em;
-  line-height: 1.7;
+  line-height: get-line-height($fontSize * 2, $baseLines: 2);
   text-decoration: none;
 
   @media screen and (min-width: $tablet) {
     font-size: 48px;
-    line-height: 1.275;
+    line-height: get-line-height(48px, $baseLines: 2);
     letter-spacing: 0.25em;
   }
 
   @media screen and (min-width: $tabletLandscape) {
     font-size: 64px;
-    line-height: calc(91.8 / 64); // As tall as 3 lines of the base text
+    line-height: get-line-height(64px, $baseLines: 3);
   }
 }
 

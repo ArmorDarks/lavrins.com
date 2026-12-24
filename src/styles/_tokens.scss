@@ -1,4 +1,5 @@
 // Values which have to stay the same everywhere. Use with `@use '<path>/styles/tokens' as *`
+@use 'sass:math';
 
 // Colors
 // ======
@@ -10,11 +11,22 @@ $strongTextColor: #fff;
 /// Same as `SITE.themeColor`
 $backgroundColor: #141616;
 
-// Spacing
-// =======
+// Text size and spacing
+// =====================
 
-/// Height of a line of the base text
-$space: 30.6px;
+/// Size of the base text
+$fontSize: 18px;
+
+/// Comfortable for reading. Text of any size can use it
+$lineHeight: 1.7;
+
+/// Height of a line of the base text. Spacing is a multiple of it
+$space: $fontSize * $lineHeight;
+
+/// Unitless `line-height` with which a line of larger text is as tall as several lines of the base text
+@function get-line-height($fontSize, $baseLines) {
+  @return math.div($space * $baseLines, $fontSize);
+}
 
 // Breakpoints
 // ===========
