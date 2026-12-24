@@ -7,7 +7,12 @@ import { WorkCard } from '../WorkCard/WorkCard'
 import styles from './Works.module.scss'
 
 export const Works = () => (
-  <Section minHeight="100vh" hasLargePaddingBottom isContentStretched>
+  <Section
+    aria-label="Works"
+    minHeight="100vh"
+    hasLargePaddingBottom
+    isContentStretched
+  >
     <div>
       {WORKS.map(({ title, image }) => (
         <WorkCard

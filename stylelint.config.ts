@@ -5,7 +5,14 @@ const CAMEL_CASE = '^[a-z][a-zA-Z0-9]*$'
 export default {
   extends: ['stylelint-config-standard-scss', 'stylelint-prettier/recommended'],
 
-  ignoreFiles: ['dist/**', 'storybook-static/**'],
+  // Everything generated or temporary from `.gitignore`, which Stylelint doesn't read
+  ignoreFiles: [
+    '.astro/**',
+    '.context/**',
+    '.parity/**',
+    'dist/**',
+    'storybook-static/**',
+  ],
   // Fails on disable comments which no longer suppress anything or don't explain why
   reportNeedlessDisables: true,
   reportDescriptionlessDisables: true,

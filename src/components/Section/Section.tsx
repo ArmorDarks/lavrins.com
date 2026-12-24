@@ -12,6 +12,8 @@ interface SectionProps {
   isContentStretched?: boolean
   className?: string | undefined
   contentClassName?: string | undefined
+  /** Lets screen readers list the section and jump to it */
+  'aria-label'?: string
   children: ReactNode
 }
 
@@ -23,6 +25,7 @@ export const Section = ({
   isContentStretched = false,
   className,
   contentClassName,
+  'aria-label': ariaLabel,
   children,
 }: SectionProps) => (
   <Tag
@@ -33,6 +36,7 @@ export const Section = ({
       className,
     )}
     style={{ minHeight }}
+    aria-label={ariaLabel}
   >
     <div
       className={clsx(

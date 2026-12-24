@@ -8,21 +8,15 @@ interface Props {
   title: string
   description: string
   path: string
-  class?: string
 }
 
-const { title, description, path, class: className } = Astro.props
+const { title, description, path } = Astro.props
 ---
 
 <!doctype html>
-<html
-  class:list={['no-js', className]}
-  lang="en-US"
-  vocab="https://schema.org/"
->
+<html lang="en-US" vocab="https://schema.org/">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="x-ua-compatible" content="ie=edge" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
 
     <link
@@ -45,7 +39,7 @@ const { title, description, path, class: className } = Astro.props
   </head>
   <body class={styles.body}>
     <slot name="header" />
-    <main id="main" role="main">
+    <main id="main">
       <article>
         <slot />
       </article>

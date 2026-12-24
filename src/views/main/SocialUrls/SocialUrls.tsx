@@ -22,7 +22,8 @@ export const SocialUrls = () => (
             target="_blank"
             rel="noopener"
           >
-            <span aria-hidden="true">
+            {/* Without the wrapper, the focus outline in WebKit is 1px shorter */}
+            <span>
               <Icon name={icon} />
             </span>
           </a>

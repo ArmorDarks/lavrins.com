@@ -12,7 +12,7 @@ export const Hero = () => (
     <h1 className={styles.title}>
       Sergii <span className={styles.accent}>Lavrin</span>
     </h1>
-    <p className={styles.text} style={{ maxWidth: '25em' }}>
+    <p className={styles.text}>
       As&nbsp;a&nbsp;Product Designer and Software Engineer, I&nbsp;solve
       complex problems, help reach business goals, improve user experience, and
       make our world a&nbsp;better place.
