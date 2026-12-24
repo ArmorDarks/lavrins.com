@@ -27,7 +27,7 @@ Prefer existing npm scripts from `package.json` instead of running tools directl
 
 ### Parity Scripts
 
-They compare two builds and exit with 1 when something differs. Run them after any change of markup or styles, and explain every difference in the PR.
+They compare two builds and exit with 1 when something differs. Run them after any change of markup, styles or scripts. A difference can be intentional, but every one has to be explained in the PR.
 
 ```bash
 npx playwright install chromium                    # Once
@@ -35,7 +35,8 @@ gh run list --branch master --status success       # Find the CI run to compare 
 gh run download <run-id> -n build -D <baseDir>     # Its build, which is what production serves
 
 node scripts/parity/visual.mjs <baseDir> dist      # Pixels, on both sides of every breakpoint
-node scripts/parity/html.mjs <baseDir> dist        # Parsed HTML
+node scripts/parity/html.mjs <baseDir> dist        # Parsed HTML, including the order of elements and classes
+node scripts/parity/behavior.mjs <baseDir> dist    # Analytics events, the email link, jump to a hash
 ```
 
 - The bar is 0 different pixels. Don't raise the threshold or drop a page or a width to pass.
@@ -273,6 +274,8 @@ Keep one term per concept everywhere: data key, component prop, CSS class, analy
 ### Things to Know
 
 - **Keep Astro's default `compressHTML: 'jsx'`.** With `true`, in `.astro` files whitespace in the source becomes whitespace between inline elements, so merely reformatting a file moves pixels.
+- **The oldest supported browsers are Chrome 80, Edge 80, Firefox 78 and Safari 14**, set in `astro.config.ts` for both CSS and JavaScript. Only syntax gets converted: an API which is newer than these browsers, like `replaceAll`, breaks the whole script there.
+- **`src/scripts/early.ts` runs before the content appears**, so that no click, email link or error is missed while the page still loads. It's bundled by the `?inline-script` import from `astro.config.ts`, because Astro's own `<script>` waits until the whole page is parsed. Keep only what can't wait there.
 - **Keep `sass-embedded` on 1.x** while Vite's peer dependency requires it. 2.x fails to install.
 - **`astro.config.ts` registers React without its browser part**, to keep the React runtime out of the build. A `client:*` directive would silently render a broken component, and a test catches it.
 - **The dev server serves `/cdn-vampires/` only as `/cdn-vampires/index.html`** and answers 404 without the file name. The build and `npm run preview` are fine.
