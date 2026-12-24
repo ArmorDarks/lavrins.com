@@ -12,14 +12,14 @@ Requires the Node.js version from [`.nvmrc`](.nvmrc).
 git clone https://github.com/ArmorDarks/lavrins.com.git
 cd lavrins.com
 npm ci
-npm run dev
+npm start
 ```
 
 `npm test` checks types, builds the site into `dist/` and tests the build. `npm run storybook` shows components in isolation. See [AGENTS.md](AGENTS.md) for other commands, conventions and checks to run before a merge.
 
 ## Common changes
 
-`npm run dev` shows every change at once. When it looks right, run `npm run format`, `npm run lint` and `npm test`. None of these changes needs an edit of tests.
+`npm start` shows every change at once. When it looks right, run `npm run format`, `npm run lint` and `npm test`. None of these changes needs an edit of tests.
 
 ### Edit a text
 
@@ -37,7 +37,7 @@ A wrong path of the image fails only the build, so don't skip `npm test`.
 
 For example, for [`Button`](src/components/Button):
 
-1. Add its name to `variant` in `Button.tsx`, and its class to `clsx` there.
+1. Add its name to `variant` in `ButtonProps`, and its name and class to `cva` in the same file, `Button.tsx`.
 2. Add the class to `Button.module.scss`, after `.root`. If it sets a color, set it in `&:hover, &:focus` too.
 3. Add a story to `Button.stories.tsx`.
 

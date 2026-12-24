@@ -15,7 +15,7 @@ Use the Node.js version from `.nvmrc`.
 
 ```bash
 npm ci                   # Install dependencies
-npm run dev              # Development server
+npm start                # Development server
 npm run build            # Production build into dist/
 npm run preview          # Serve dist/
 npm run storybook        # Storybook at http://localhost:6006
@@ -187,7 +187,8 @@ The same thing has the same name in data, props and CSS classes. Type checks don
 - `src/styles/` has only what the whole site shares: `global.scss` with styles of elements and of the page itself, and `_tokens.scss` with constants for modules. Classes belong to modules.
 - A drawing which never changes is an `.svg` file in the folder of its component, so that image editors can open it. Don't write its markup or paths into `.tsx` files, however small it is. `Icon.tsx` shows how to import it. For a color which follows the text, use `currentColor` in the file.
 - Lines of larger text take whole lines of the base text. Get their `line-height` from `get-line-height()` in `_tokens.scss` instead of writing a number. Longer text can use `$lineHeight` instead, which is more comfortable to read.
-- **`.root` is the class of the top element** of a component, whatever the element is, like `<a>` of `Button`. Elements inside are named by their role, and variants are separate classes which `clsx` adds to `.root`. A top element without styles of its own gets no `.root`, like in `Hero`, and neither does one which only a variant styles, like in `Email`.
+- **`.root` is the class of the top element** of a component, whatever the element is, like `<a>` of `Button`. Elements inside are named by their role, and variants are separate classes added to `.root`. A top element without styles of its own gets no `.root`, like in `Hero`, and neither does one which only a variant styles, like in `Email`.
+- **`cva` for named variants, `clsx` for the rest** - When a prop chooses one of several named variants, map their names to classes with `cva`, like in `Button`. A variant without a class of its own is `null` there. Classes which are only on or off, like in `Section`, stay in `clsx`. Don't build variants from CSS custom properties, because then the class which uses them doesn't show its final values. The type of the prop and its default value stay in the component, where Storybook takes them from for the docs.
 - **Order of modules isn't guaranteed**, and neither is their order with `global.scss`, so nothing can rely on it:
 
   - A variant is a property of the component. Its class is in the component's own module, after the class it overrides, like `variant` of `Button`.
