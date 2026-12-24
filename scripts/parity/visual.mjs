@@ -1,5 +1,6 @@
 // Usage: node scripts/parity/visual.mjs <baseDir> <headDir> [outDir]
 // Pixel-compares two static builds. If both contain Storybook's index.json, compares stories instead of pages.
+// Local files which fail to load and images which fail to decode count as differences, even when both builds have them.
 import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
@@ -38,6 +39,7 @@ const targets = baseStories && headStories
 const missing = baseStories && headStories ? baseStories.filter((id) => !headStories.includes(id)) : []
 
 const browser = await chromium.launch()
+const problems = new Set()
 fs.mkdirSync(out, { recursive: true })
 const shoot = async (dir) => {
   const { server, origin } = await serve(dir)
@@ -48,12 +50,19 @@ const shoot = async (dir) => {
   for (const target of targets) {
     for (const width of WIDTHS) {
       const page = await context.newPage()
+      page.on('response', (response) => { if (response.status() >= 400) problems.add(`${dir}${target.url}: ${response.status()} ${new URL(response.url()).pathname}`) })
+      page.on('requestfailed', (request) => { if (new URL(request.url()).hostname === 'localhost') problems.add(`${dir}${target.url}: failed ${new URL(request.url()).pathname}`) })
       await page.setViewportSize({ width, height: 900 })
       await page.clock.install({ time: 0 }) // freezes the canvas animation of /cdn-vampires/
       await page.goto(origin + target.url, { waitUntil: 'load' })
       if (target.story) { await page.clock.runFor(2000); await page.waitForSelector('#storybook-root > *', { state: 'attached' }) }
       await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' })
-      await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode().catch(() => {}))))
+      const broken = await page.evaluate(async () => {
+        const local = [...document.images].filter((image) => new URL(image.currentSrc || image.src).hostname === 'localhost')
+        const results = await Promise.all(local.map((image) => image.decode().then(() => null, () => new URL(image.src).pathname)))
+        return results.filter(Boolean)
+      })
+      broken.forEach((src) => problems.add(`${dir}${target.url}: broken image ${src}`))
       shots.set(`${target.name}-${width}`, await page.screenshot({ fullPage: target.url !== '/cdn-vampires/', animations: 'disabled' }))
       await page.close()
     }
@@ -64,14 +73,15 @@ const shoot = async (dir) => {
 const [a, b] = await Promise.all([shoot(base), shoot(head)])
 await browser.close()
 
-let failures = missing.length
+let failures = missing.length + problems.size
+problems.forEach((problem) => console.log(`PROBLEM ${problem}`))
 missing.forEach((id) => console.log(`MISSING story ${id}`))
 for (const [name, buffer] of a) {
   const x = PNG.sync.read(buffer)
   const y = PNG.sync.read(b.get(name))
   const isSameSize = x.width === y.width && x.height === y.height
   const diff = new PNG({ width: x.width, height: x.height })
-  const pixels = isSameSize ? pixelmatch(x.data, y.data, diff.data, x.width, x.height, { threshold: 0 }) : -1
+  const pixels = isSameSize ? pixelmatch(x.data, y.data, diff.data, x.width, x.height, { threshold: 0, includeAA: true }) : -1
   if (pixels === 0) continue
   failures++
   fs.writeFileSync(path.join(out, `${name}.base.png`), buffer)
@@ -79,5 +89,5 @@ for (const [name, buffer] of a) {
   if (isSameSize) fs.writeFileSync(path.join(out, `${name}.diff.png`), PNG.sync.write(diff))
   console.log(`DIFF ${name}: ${isSameSize ? `${pixels}px` : `${x.width}x${x.height} -> ${y.width}x${y.height}`}`)
 }
-console.log(`${a.size} screenshots compared, ${failures} different`)
+console.log(`${a.size} screenshots compared, ${failures} differences and problems`)
 process.exitCode = failures ? 1 : 0
