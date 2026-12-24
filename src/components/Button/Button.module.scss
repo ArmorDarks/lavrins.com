@@ -18,16 +18,16 @@
   }
 }
 
-// Sizes
-// =====
+// Variants
+// ========
 // After `.root`, because they override it
 
-.large {
+.largeText {
   font-size: 1.5em;
   line-height: calc(1.7 / 1.5); // Lines stay as tall as in the base text
 }
 
-.extraLarge {
+.headline {
   font-size: 1.25em;
   font-weight: 100;
   line-height: calc(1.7 / 1.25); // Lines stay as tall as in the base text

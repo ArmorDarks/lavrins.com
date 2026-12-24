@@ -21,7 +21,7 @@ export const Works = () => (
 
     <p className={styles.action}>
       <Button
-        size="extraLarge"
+        variant="headline"
         href={SOCIAL.github.url}
         target="_blank"
         rel="noopener"

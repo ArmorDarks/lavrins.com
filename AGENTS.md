@@ -181,7 +181,7 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 - **`.root` is the class of the top element** of a component, whatever the element is, like `<a>` of `Button`. Elements inside are named by their role, and variants are separate classes which `clsx` adds to `.root`. A top element without styles of its own gets no `.root`, like in `Hero`, and neither does one which only a variant styles, like in `Email`.
 - **Order of modules isn't guaranteed**, and neither is their order with `global.scss`, so nothing can rely on it:
 
-  - A variant is a property of the component. Its class is in the component's own module, after the class it overrides, like `size` of `Button`.
+  - A variant is a property of the component. Its class is in the component's own module, after the class it overrides, like `variant` of `Button`.
   - `className` which a parent passes can only add what the component doesn't set, like a margin. To override something, add a variant.
   - No selector in `global.scss` is exactly as strong as a single class.
 

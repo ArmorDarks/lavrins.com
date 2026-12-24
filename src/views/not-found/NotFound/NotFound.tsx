@@ -20,7 +20,7 @@ export const NotFound = () => (
 
     <p className={styles.text}>I tried hard, but did not find that page</p>
     <p className={styles.action}>
-      <Button size="large" href="/">
+      <Button variant="largeText" href="/">
         Maybe go to the main?
       </Button>
     </p>

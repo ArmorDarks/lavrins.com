@@ -20,7 +20,7 @@ export const Default = meta.story({
 /** On narrow screens the text takes two lines */
 export const LargeText = meta.story({
   args: {
-    size: 'large',
+    variant: 'largeText',
     href: '/',
     children: 'Maybe go to the main?',
   },
@@ -36,7 +36,7 @@ export const LargeText = meta.story({
 /** The text grows from the tablet width */
 export const WithIcon = meta.story({
   args: {
-    size: 'extraLarge',
+    variant: 'headline',
     href: SOCIAL.github.url,
     target: '_blank',
     rel: 'noopener',
