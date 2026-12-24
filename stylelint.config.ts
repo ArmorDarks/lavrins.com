@@ -5,9 +5,13 @@ const CAMEL_CASE = '^[a-z][a-zA-Z0-9]*$'
 export default {
   extends: ['stylelint-config-standard-scss', 'stylelint-prettier/recommended'],
 
-  // @todo Remove both once the stylesheet is split into SCSS modules. It's compiled CSS, not source code, and until
-  //       then it's the only stylesheet, so there is nothing to lint
-  ignoreFiles: ['src/styles/style.scss'],
+  ignoreFiles: [
+    'dist/**',
+    'storybook-static/**',
+    // @todo Remove once it's split into SCSS modules. It's compiled CSS, not source code
+    'src/styles/style.scss',
+  ],
+  // @todo Remove together with `style.scss`. Until then it's the only stylesheet, so there is nothing to lint
   allowEmptyInput: true,
 
   // Fails on disable comments which no longer suppress anything or don't explain why
@@ -34,9 +38,11 @@ export default {
       },
     ],
 
-    // Allows states of a parent, `.parent:hover &`, next to other styles of the element
-    'no-descending-specificity': null,
-    'scss/selector-nest-combinators': null,
+    // CSS Modules
+    'selector-pseudo-class-no-unknown': [
+      true,
+      { ignorePseudoClasses: ['global', 'local'] },
+    ],
 
     // Class names become keys of a JavaScript object, and other names follow them
     'selector-class-pattern': CAMEL_CASE,
@@ -73,8 +79,6 @@ export default {
     'scss/comment-no-loud': true,
     'scss/declaration-nested-properties': 'never',
     'scss/dimension-no-non-numeric-values': true,
-    'scss/function-quote-no-quoted-strings-inside': true,
-    'scss/function-unquote-no-unquoted-strings-inside': true,
     'scss/selector-no-redundant-nesting-selector': true,
     'scss/selector-no-union-class-name': true,
   },

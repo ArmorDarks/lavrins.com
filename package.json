@@ -24,7 +24,7 @@
     "check:types": "astro sync && node node_modules/@typescript/native/bin/tsc --build --force --noEmit --runExternalCode",
     "lint": "npm run lint:scripts && npm run lint:styles",
     "lint:scripts": "eslint --max-warnings 0",
-    "lint:styles": "stylelint \"**/*.{css,scss}\" --ignore-path .gitignore --max-warnings 0",
+    "lint:styles": "stylelint \"**/*.{css,scss}\" \".storybook/**/*.{css,scss}\" --max-warnings 0",
     "format": "prettier --write . && npm run lint:scripts -- --fix && npm run lint:styles -- --fix",
     "format:check": "prettier --check .",
     "test": "npm run check:types && npm run build && vitest run"
