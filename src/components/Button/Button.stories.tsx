@@ -8,15 +8,6 @@ const meta = preview.meta({
   argTypes: { children: { control: 'text' } },
 })
 
-export const Default = meta.story({
-  args: {
-    href: SOCIAL.github.url,
-    target: '_blank',
-    rel: 'noopener',
-    children: 'Open Source activity',
-  },
-})
-
 /** On narrow screens the text takes two lines */
 export const LargeText = meta.story({
   args: {

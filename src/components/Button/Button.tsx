@@ -6,7 +6,6 @@ import styles from './Button.module.scss'
 const getClassName = cva(styles.root, {
   variants: {
     variant: {
-      default: null,
       largeText: styles.largeText,
       headline: styles.headline,
     },
@@ -15,11 +14,11 @@ const getClassName = cva(styles.root, {
 
 interface ButtonProps extends ComponentProps<'a'> {
   /** `headline` has thin text, which grows to the size of a heading from the tablet width */
-  variant?: 'default' | 'largeText' | 'headline'
+  variant: 'largeText' | 'headline'
 }
 
 export const Button = ({
-  variant = 'default',
+  variant,
   className,
   children,
   ...props

@@ -1,11 +1,6 @@
 @use '../../../styles/tokens' as *;
 
-/// Text which confuses spam bots
-.salt {
-  display: none;
-}
-
-.isLarge {
+.root {
   font-size: 2em;
   line-height: get-line-height($fontSize * 2, $baseLines: 2);
   text-decoration: none;
@@ -20,6 +15,11 @@
     font-size: 64px;
     line-height: get-line-height(64px, $baseLines: 3);
   }
+}
+
+/// Text which confuses spam bots
+.salt {
+  display: none;
 }
 
 .accent {
