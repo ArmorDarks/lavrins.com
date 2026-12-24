@@ -40,7 +40,7 @@ if (!address || typeof address === 'string')
   throw new Error('Server has no port')
 
 /** Every way to use the link. Reads the address before a click too, because people copy it and see it in the status bar */
-const ACTIONS: Record<string, (link: Locator) => Promise<void>> = {
+const ACTIONS: Record<string, (link: Locator) => Promise<unknown>> = {
   hover: (link) => link.hover(),
   focus: (link) => link.focus(),
   'mouse click': (link) => link.click(),
@@ -48,13 +48,14 @@ const ACTIONS: Record<string, (link: Locator) => Promise<void>> = {
   'Enter key': (link) => link.press('Enter'),
   'click without pointer and focus': (link) =>
     link.evaluate((element: HTMLAnchorElement) => element.click()),
+  print: (link) => link.page().pdf(),
 }
 
 const browser = await chromium.launch()
 
 const check = async ([name, act]: [
   string,
-  (link: Locator) => Promise<void>,
+  (link: Locator) => Promise<unknown>,
 ]) => {
   const context = await browser.newContext({ hasTouch: true })
 

@@ -171,6 +171,11 @@ html {
     content: ' (' attr(href) ')';
   }
 
+  // Text of email links already shows the address
+  a[href^='mailto:']::after {
+    content: none;
+  }
+
   img {
     break-inside: avoid;
   }
