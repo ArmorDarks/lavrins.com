@@ -4,12 +4,12 @@ import { SITE, SOCIAL } from '../data/site'
 interface Props {
   title: string
   description: string
-  /** Path of the page, starting with a slash */
-  path: string
 }
 
-const { title, description, path } = Astro.props
+const { title, description } = Astro.props
 
+// Astro builds this page into `404.html`, but calls it `/404/`
+const path = Astro.routePattern === '/404' ? '/404.html' : Astro.url.pathname
 const url = SITE.homepage + path
 ---
 
