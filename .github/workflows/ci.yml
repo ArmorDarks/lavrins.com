@@ -54,8 +54,6 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Build Storybook
         run: npm run build-storybook
-        env:
-          STORYBOOK_DISABLE_TELEMETRY: 1
       # A separate artifact, because the whole content of `build` gets deployed
       - uses: actions/upload-artifact@v7
         with:
