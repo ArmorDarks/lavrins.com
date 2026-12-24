@@ -1,8 +1,10 @@
 {
-  // Tests. They run in Node.js, but Vitest loads them through Vite, so they can import code which imports images
+  // Tests. They run in Node.js, but pass functions to the browser, and Vitest loads them through Vite, so they can import
+  // code which imports images
   "extends": "./tsconfig.node.json",
   "compilerOptions": {
     "tsBuildInfoFile": "node_modules/.cache/tsc/test.tsbuildinfo",
+    "lib": ["ESNext", "DOM"],
     "types": ["node", "vite/client"]
   },
   "include": ["tests"]
