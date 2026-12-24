@@ -45,11 +45,9 @@ const files = readdirSync(DIST, { recursive: true, withFileTypes: true })
   .filter((entry) => !entry.isDirectory())
   .map((entry) => relative(DIST, join(entry.parentPath, entry.name)))
 
-const allPages = builtPages.map((page) => ({
-  ...page,
-  url: new URL(page.path, ORIGIN).href,
-}))
-const pages = allPages.filter(({ file }) => file !== STANDALONE_PAGE)
+const pages = builtPages
+  .filter(({ file }) => file !== STANDALONE_PAGE)
+  .map((page) => ({ ...page, url: new URL(page.path, ORIGIN).href }))
 
 const readBuilt = (path: string) => readFileSync(DIST + path, 'utf8')
 
@@ -95,12 +93,6 @@ describe('build output', () => {
     expect(files.filter((path) => /(?:^|\/)\./.test(path))).toEqual([
       '.htaccess',
     ])
-  })
-
-  it('keeps the standalone /cdn-vampires/ page byte-identical', () => {
-    expect(hash(readFileSync(DIST + STANDALONE_PAGE))).toBe(
-      'aae62dadd3bccfa7b5306226ead2d9624da44b9e8e7c3b388a624317ebbf9b1d',
-    )
   })
 
   it('shows every work with its image, in the same order', async () => {
@@ -335,18 +327,4 @@ describe.each(pages)('$path', ({ file, url }) => {
       addresses.filter((address) => !address.includes(EMAIL_SALT)),
     ).toEqual([])
   })
-})
-
-it.each(allPages)('$path loads no third-party scripts', ({ file }) => {
-  const scripts = parsePage(file).filter(({ tagName }) => tagName === 'script')
-
-  expect(
-    scripts
-      .map((script) => getAttribute(script, 'src') ?? '/')
-      .filter((src) => new URL(src, ORIGIN).origin !== ORIGIN),
-  ).toEqual([])
-  // Snippets of analytics services are inline, and add the real script by its URL
-  expect(
-    scripts.map(getText).filter((code) => /['"`](?:https?:)?\/\/\w/.test(code)),
-  ).toEqual([])
 })

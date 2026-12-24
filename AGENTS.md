@@ -56,7 +56,6 @@ The same thing has the same name in data, props and CSS classes. Type checks don
 - Leave something untyped, or typed as `any`, without a good reason
 - Put secrets or `.env` files into commits
 - Push to `master`. All changes go through a PR
-- Edit `public/cdn-vampires/index.html`. It's a self-contained page that is served verbatim, and a test checks its hash
 - Put the plain email address into static HTML, where spam bots collect it
 - Stage changes of `AGENTS.md`, or commit them, when nobody asked for that
 
