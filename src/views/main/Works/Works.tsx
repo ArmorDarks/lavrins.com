@@ -13,16 +13,14 @@ export const Works = () => (
     hasLargePaddingBottom
     isContentStretched
   >
-    <div>
-      {WORKS.map(({ title, image }) => (
-        <WorkCard
-          key={image}
-          className={styles.card}
-          title={title}
-          image={image}
-        />
-      ))}
-    </div>
+    {WORKS.map(({ title, image }) => (
+      <WorkCard
+        key={image}
+        className={styles.card}
+        title={title}
+        image={image}
+      />
+    ))}
 
     <p className={styles.action}>
       <Button
