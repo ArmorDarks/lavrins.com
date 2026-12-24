@@ -25,37 +25,20 @@ npm run lint             # ESLint and Stylelint. lint:scripts and lint:styles ru
 npm run format           # Fix what linters can fix, then format everything. Ignores errors left for you, lint shows them
 npm run format:check     # Only check formatting
 npm test                 # Type check, build, then run Vitest on the build, except for the email test
-npm run test:email       # The email link by mouse, touch, keyboard and in print, on the existing dist/. Needs Chromium, see Parity Scripts
+npm run test:email       # The email link by mouse, touch, keyboard and in print, on the existing dist/
 npx vitest run           # All tests, on the existing dist/
+
+npx playwright install chromium # Once, for the email test
 ```
 
 If a script in `package.json` does the job, prefer it to the tool behind it.
-
-### Parity Scripts
-
-They compare two builds and exit with 1 when something differs. Run them after any change of markup, styles or scripts. A difference can be intentional, but every one has to be explained in the PR.
-
-```bash
-npx playwright install chromium                    # Once. The email test needs it too
-gh run list --branch master --status success       # Find the CI run to compare with
-gh run download <run-id> -n build -D <baseDir>     # Its build, which is what production serves
-
-node scripts/parity/visual.ts <baseDir> dist       # Pixels, on both sides of every breakpoint
-node scripts/parity/html.ts <baseDir> dist         # Parsed HTML, including the order of elements and classes
-```
-
-- Given two builds of Storybook, `visual.ts` compares stories instead of pages. CI keeps its build as the `storybook` artifact.
-- Both scripts list added pages, and `visual.ts` lists added stories, but only missing and different ones fail.
-- The bar is 0 different pixels. Don't raise the threshold or drop a page or a width to pass.
-- Don't use the live HTML as the base: the CDN rewrites email links in it.
-- The scripts use Chromium, block web fonts and don't cover hover or focus. Check those by hand, also in Safari and Firefox.
 
 ## Code Guidelines
 
 ### Always Do
 
 - Before changing a file, read it and understand how it works now
-- Use `zod` for runtime validation of unknown input, including files which other tools generate, like the index of Storybook in `visual.ts`
+- Use `zod` for runtime validation of unknown input, including files which other tools generate
 - Leave a `@todo` next to every temporary solution, with the reason for it
 - Wherever you call `preventDefault()` or `stopPropagation()`, say in a comment why
 
@@ -69,7 +52,7 @@ The same thing has the same name in data, props and CSS classes. Type checks don
 
 ### Never Do
 
-- Open security holes. The risky places here are `set:html`, inline scripts, secrets in CI, and scripts which read or serve files by a path they were given
+- Open security holes. The risky places here are `set:html`, inline scripts and secrets in CI
 - Leave something untyped, or typed as `any`, without a good reason
 - Put secrets or `.env` files into commits
 - Push to `master`. All changes go through a PR
@@ -220,7 +203,7 @@ The same thing has the same name in data, props and CSS classes. Type checks don
 
 ## Testing
 
-- Vitest checks the finished build in `dist/`: which URLs exist and what crawlers and browsers get from them. How pages look is covered by the parity scripts.
+- Vitest checks the finished build in `dist/`: which URLs exist and what crawlers and browsers get from them. No test covers how pages look, so check that in a browser.
 - Tests find pages in the build and check each of them, so a new page needs no edit of tests. Don't repeat texts of the site in them: an edit of a text must not fail a test.
 - Test a decision only once, for the code which makes it. Don't test that React or Astro renders a prop, that a library works, or that a constant has its value.
 - When a component changes, check stories of the components which contain it too, not only its own.
@@ -248,7 +231,7 @@ The same format as of commits, always with a scope: `feat(sitemap): add modifica
 
 ### PR Process
 
-1. Run `npm run lint`, `npm run format:check`, `npm test`, `npm run test:email` and the parity scripts. If components or `.storybook/` changed, run `npm run build-storybook` too
+1. Run `npm run lint`, `npm run format:check`, `npm test` and `npm run test:email`. If components or `.storybook/` changed, run `npm run build-storybook` too
 2. Open a PR against `master`, or against the branch below it in a stack, and assign it to whoever asked for the work. Request a review only when asked to. CI runs on every PR, but deploys only after a push to `master`, or when somebody runs it there by hand
 3. Merge only when the owner asks for it and can check the site right after. Merge stacked PRs in order, one at a time, checking production in between. Merging a PR of a GitHub stack also merges every PR below it
 4. To roll back, revert the merge commit on `master`, which deploys the previous state
@@ -263,7 +246,6 @@ The same format as of commits, always with a scope: `feat(sitemap): add modifica
   - **What changed**: What is different on the site, rather than in the code
   - **Why**: What the change is for
   - **Technical details**: Only tricky cases, and decisions which the diff doesn't explain
-  - **Intentional differences**: Everything that the parity scripts report. A difference that isn't listed is a regression
   - **Testing**: What was checked and how, and what couldn't be
   - **Scope boundaries**: What the PR leaves out on purpose, or for later
   - **Review focus**: What needs a careful look, if anything
@@ -288,8 +270,7 @@ Start replies with `code: `, then say what changed because of the comment and wh
 | `src/data/`       | Typed content used in several places: site details and social links      |
 | `.storybook/`     | Storybook settings                                                       |
 | `public/`         | Only files which need a fixed URL, served as is. Moving one breaks links |
-| `scripts/parity/` | Scripts comparing two builds                                             |
-| `tests/`          | Tests of the build, and of the server which parity scripts share with it |
+| `tests/`          | Tests of the build                                                       |
 
 ### TypeScript Configs
 
@@ -301,7 +282,6 @@ Each part of the project gets only the globals which exist where it runs. `tscon
 | `tsconfig.app.json`     | The rest of `src/`, stories and `.storybook/preview.ts` | Browser                                      |
 | `tsconfig.node.json`    | Root configs and `.storybook/main.ts`                   | Node.js                                      |
 | `tsconfig.test.json`    | `tests/`                                                | Both, and Vite, which loads the tests        |
-| `tsconfig.parity.json`  | `scripts/parity/`                                       | Both, because functions get passed to pages  |
 
 - A new TypeScript file outside of these places fails `npm run lint` with `was not found by the project service`. Add it to the config which matches where it runs.
 - Types of Astro bring globals of Node.js into `tsconfig.app.json`, so there TypeScript doesn't notice them. Keep code for the browser in `.script.ts` files, and only call it from `<script>` in `.astro` files.

@@ -1,15 +1,14 @@
 import { readFileSync } from 'node:fs'
+import { preview } from 'astro'
 import { type Browser, chromium, type Locator } from 'playwright'
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { DIST } from './dist.ts'
-import { getPagePath, listPages } from '../scripts/parity/pages.ts'
-import { serve } from '../scripts/parity/serve.ts'
+import { builtPages, DIST } from './dist.ts'
 
 /** Every email link of every page, by its position among email links of the page */
-const links = listPages(DIST).flatMap((file) =>
+const links = builtPages.flatMap(({ file, path }) =>
   [...readFileSync(DIST + file, 'utf8').matchAll(/ href="mailto:/g)].map(
-    (_, index) => ({ path: getPagePath(file), index }),
+    (_, index) => ({ path, index }),
   ),
 )
 
@@ -29,16 +28,19 @@ const ACTIONS: { name: string; act: (link: Locator) => Promise<unknown> }[] = [
 ]
 
 let browser: Browser
-let site: Awaited<ReturnType<typeof serve>>
+let site: Awaited<ReturnType<typeof preview>>
+let origin: string
 
 beforeAll(async () => {
   browser = await chromium.launch()
-  site = await serve(DIST)
+  // Any free port
+  site = await preview({ logLevel: 'error', server: { port: 0 } })
+  origin = `http://localhost:${site.port}`
 
   // Runs only when both have started
   return async () => {
-    site.server.close()
     await browser.close()
+    await site.stop()
   }
 })
 
@@ -55,7 +57,7 @@ describe.each(links)('email link $index of $path', ({ path, index }) => {
 
       context.setDefaultTimeout(5000)
       await context.route(
-        (url) => url.origin !== site.origin,
+        (url) => url.origin !== origin,
         (route) => route.abort(),
       )
       // Stay on the page instead of opening an email client. On `window`, so that it runs after listeners of the page
@@ -64,7 +66,7 @@ describe.each(links)('email link $index of $path', ({ path, index }) => {
       )
       const page = await context.newPage()
 
-      await page.goto(site.origin + path)
+      await page.goto(origin + path)
       const link = page.locator('a[href^="mailto:"]').nth(index)
 
       await act(link)
