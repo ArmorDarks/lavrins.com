@@ -19,7 +19,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check:types": "astro sync && tsc --noEmit --runExternalCode",
+    "check:types": "astro sync && node node_modules/@typescript/native/bin/tsc --noEmit --runExternalCode",
     "test": "npm run check:types && npm run build && vitest run"
   },
   "dependencies": {
@@ -34,12 +34,13 @@
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "@typescript/native": "npm:typescript@7.1.2",
     "parse5": "8.1.1",
     "pixelmatch": "8.0.0",
     "playwright": "1.66.1",
     "pngjs": "7.0.0",
     "sass-embedded": "1.109.0",
-    "typescript": "7.1.2",
+    "typescript": "6.0.3",
     "vitest": "5.1.2"
   }
 }
