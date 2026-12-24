@@ -1,0 +1,11 @@
+# www.robotstxt.org/
+
+User-agent: *
+Disallow: 
+Host: https://lavrins.com
+Sitemap: https://lavrins.com/sitemap.xml
+# Yandex specific directives
+Clean-param: yclid
+Clean-param: frommarket
+Clean-param: _openstat
+Clean-param: utm_source&utm_medium&utm_campaign

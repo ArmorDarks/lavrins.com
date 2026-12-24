@@ -1,0 +1,20 @@
+{
+  "name": "Sergii Lavrin",
+  "short_name": "S. Lavrin",
+  "description": "Personal website of Sergii Lavrin, a Product Designer & Software Developer",
+  "start_url": "./?utm_source=homescreen",
+  "display": "standalone",
+  "theme_color": "#141616",
+  "background_color": "#141616",
+  "icons": [
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }, {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

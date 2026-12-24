@@ -1,0 +1,283 @@
+# AGENTS.md
+
+This file provides guidance to AI coding agents when working with code in this repository.
+
+## Project Overview
+
+Source of https://lavrins.com, a personal website. It's a static site built with Astro, React, TypeScript and Sass: a main page, a 404 page and one standalone page. There is no backend. React only renders HTML at build time and never reaches the browser.
+
+- **This repository is public.** Never put private or work-related information into code, docs, commits or PR text.
+- **Merging to `master` deploys to production.** There is no staging, so everything has to be verified before the merge.
+
+## Development Commands
+
+Use the Node.js version from `.nvmrc`.
+
+```bash
+npm ci               # Install dependencies
+npm run dev          # Development server
+npm run build        # Production build into dist/
+npm run preview      # Serve dist/
+npm run check:types  # Type check .ts, .tsx and .astro files
+npm test             # Type check, build, then run Vitest on the build
+npx vitest run       # Only Vitest, on the existing dist/
+```
+
+Prefer existing npm scripts from `package.json` instead of running tools directly.
+
+### Parity Scripts
+
+They compare two builds, except for `behavior.mjs`, and exit with 1 when something differs. Run them after any change of markup, styles or scripts. A difference can be intentional, but every one has to be explained in the PR.
+
+```bash
+npx playwright install chromium                    # Once
+gh run list --branch master --status success       # Find the CI run to compare with
+gh run download <run-id> -n build -D <baseDir>     # Its build, which is what production serves
+
+node scripts/parity/visual.mjs <baseDir> dist      # Pixels, on both sides of every breakpoint
+node scripts/parity/html.mjs <baseDir> dist        # Parsed HTML, including the order of elements and classes
+node scripts/parity/behavior.mjs dist              # The email link by mouse, touch and keyboard. Checks a single build
+```
+
+- The bar is 0 different pixels. Don't raise the threshold or drop a page or a width to pass.
+- Don't use the live HTML as the base: the CDN rewrites email links in it.
+- The scripts use Chromium, block web fonts and don't cover hover or focus. Check those by hand, also in Safari and Firefox.
+
+## Code Guidelines
+
+### Always Do
+
+- Read files before modifying them - understand existing code first
+- Use `zod` for runtime validation of unknown input. Nothing in the project decodes unknown input today, so it isn't installed. Add it with the first real use, not earlier
+- Mark temporary solutions with `@todo` comments explaining why
+- Add a comment explaining the reason for every `preventDefault()` or `stopPropagation()` call
+
+### When Removing Code
+
+Check if removed functions, constants, styles or files are used elsewhere and clean them up if not. Recursively check if cleaned-up code can also be removed. Files in `public/` are public URLs: something outside of the repository may use them even when nothing inside does.
+
+### When Renaming
+
+Keep one term per concept everywhere: data key, component prop, CSS class. TypeScript does not read `.scss` files, class names in markup, or strings in scripts, so a rename that stops at the type-checked files compiles and then fails at runtime. Grep the raw string across every file type before calling the rename done.
+
+### Never Do
+
+- Introduce security vulnerabilities (XSS, injection, OWASP top 10)
+- Skip TypeScript types or use `any` without justification
+- Commit `.env` files or secrets
+- Push directly to `master`
+- Edit `public/cdn-vampires/index.html`. It's a self-contained page that is served verbatim, and a test checks its hash
+- Put the plain email address into static HTML, where spam bots collect it
+- Stage or commit instruction files (`AGENTS.md`, `CLAUDE.md`, `.claude/commands/`) unless asked to do so
+
+### Prefer
+
+- **Dumb components** - Presentational over smart components
+- **Simple selectors** - Flat SCSS, avoid deep nesting
+- **Proper HTML elements** - `<button>` and `<input>` over divs with handlers
+- **Early returns** - Use early returns instead of `else if` chains for cleaner control flow
+- **Inline until extraction pays** - A function, constant, component, or file exists because several places need the same behavior and should change together, or because it is substantial enough to read on its own. Code that only looks alike stays separate, because it usually diverges. A unit test or a shorter file alone is no reason to extract
+- **Plain constructs** - Model mutually exclusive modes as one enum or union, not as overlapping booleans. Use a direct expression rather than a generic helper that callers have to unpack
+
+### Comments
+
+- Code is the primary way to express intent — prefer a clearer name or type over a comment, and default to none.
+- A comment earns its place only by telling the reader what the code can't:
+
+  - a non-obvious _why_ or deliberate choice
+  - a gotcha, requirement, or invariant a maintainer could silently break
+  - what a sentinel or magic value means (e.g. `0` = unsupported, `null` = unset)
+  - a `@todo` or `@deprecated`/back-compat marker — and the condition to remove it
+
+  Otherwise drop it — don't restate or narrate mechanics.
+
+- Prefer JSDoc for comments on elements IDEs can refer to: variables, properties, functions, etc.
+- Indent multiline comments correctly:
+
+  ```ts
+  /**
+   * Some example
+   *
+   * @note This is a multiline example
+   *       to show indentation
+   */
+  ```
+
+- Section dividers are fine in long, multi-section files where grouping aids readability. Style them as markdown headers:
+
+  ```ts
+  // Section
+  // =======
+
+  // Subsection
+  // ----------
+  ```
+
+- Link to an issue or a page in a comment only when it points somewhere useful (a `@todo`'s issue, a fix's rationale), never a bare ID.
+- If a comment you touch contradicts the code, fix or remove it.
+
+### TypeScript
+
+- **Avoid type casting** - Don't use `as Type` casting unless absolutely necessary. Fix the types properly. Casting should be the last resort. `as const` and `satisfies` are fine.
+- **Avoid unnecessary type aliases** - Don't create type aliases for simple unions. Prefer `MyEnum | null` directly instead of `type MyEnumType = MyEnum | null`.
+- **Exhaustive switch statements** - Use `satisfies never` in the `default` case to catch unhandled values at compile time. Always include a fallback return after the check:
+
+  ```ts
+  switch (type) {
+    case MyEnum.A:
+      return 'a'
+    default:
+      void (type satisfies never) // compile error if new enum value added
+      return 'fallback'
+  }
+  ```
+
+- **`const` arrow functions** - Write `const foo = () => {}`, not `function foo() {}`. Use `function` only where an arrow can't work (own `this`, generators, overloads).
+- **Classes for state** - State with a lifecycle (changing fields, timers, listeners to dispose) is a class, not module-level `let` variables. A small utility around one timer or listener can stay a function. A class is not a namespace for static functions.
+
+### Naming
+
+- **Booleans** - Prefix boolean values with `is`, `has`, `can`, `should` or similar: `isActive`, not `active`. Props that mirror a native HTML attribute keep its name (`disabled`).
+- **Functions** - Start function names with a verb, so they don't read as values: `formatDate`, not `formattedDate`. Conversions and callback props keep their conventions (`toJSON`, `onClick`).
+- **Enums** - PascalCase keys and values.
+- **Constants** - Fixed module-level values such as settings and lookup tables are `SCREAMING_SNAKE_CASE`. Functions and computed values stay camelCase, although all are declared with `const`.
+
+### Components
+
+- **`.tsx` for components, `.astro` for pages and layouts** - Everything visible is a React component. Astro files hold only what React can't: routes, the document shell and head tags (`Seo`).
+- **Function components with typed props** - Write `export const WorkCard = ({ title, image }: WorkCardProps) => …` with an `interface WorkCardProps` above it. To accept native attributes, extend `ComponentProps<'a'>` instead of listing them.
+- **No `client:*` directives** - Components render once, at build time, so state, effects and event handlers do nothing. Browser behavior goes to `<Component>.script.ts` next to the component, and the page loads it with Astro's `<script>`. Scripts must not import components, because that would ship React to visitors; code shared by both lives in the script.
+- **Compose in React, not in Astro** - Children passed from an `.astro` file to a React component get wrapped into an extra `<astro-static-slot>` element, which breaks layout. Make a component for the whole block instead, like `Works`.
+- **Spaces between inline elements** - JSX drops line breaks between elements. Where the space is visible, add it explicitly with `{' '}`.
+- **Wrap `<img>` into `<picture>`** - Otherwise React adds a preload link for every image.
+- **Do not leak external details into component properties** - Components should not know _why_ they're in a certain state, only _that_ they are. Prefer generic prop names (`isLarge`) over names of the place that uses the component (`isInFooter`). This improves reusability and reduces coupling.
+
+### Accessibility
+
+- `role='presentation'`, `aria-hidden`, or `alt=''` on decorative elements
+- `aria-label` on elements without text (icon buttons)
+- `:focus-visible` for keyboard-only focus outlines
+- Everything that works on hover also has to work on keyboard focus
+
+### Styling
+
+- Styles of a component belong to its own SCSS module, `<Component>.module.scss`, next to the component. The module has everything the component needs, so that it can be read and changed without looking elsewhere.
+- Repeating a few declarations in several modules is fine. Extract only what is important and has to stay the same everywhere, like brand colors, breakpoints or the spacing unit, not everything that happens to look alike.
+- `src/styles/style.scss` is temporary. It's the compiled stylesheet of the previous version of the site, and it's going to be split into modules. Don't add to it or clean it up in passing. Until the split, components use its global classes.
+
+### SCSS Guidelines
+
+- Keep selectors simple and flat, avoid deep nesting
+- Use mobile-first media queries (`min-width`, not `max-width`)
+- Use variables or comments for magic numbers (e.g., `$headerHeight` instead of `610px`)
+- Prefer unitless (relative) `line-height` (e.g. `line-height: 1.5`, not `24px`) so it scales with font size
+- Use `background-color` (not the `background` shorthand) when setting only a solid color
+- Avoid wildcard selector (`> *`) - Use specific class selectors instead for better maintainability and performance
+- Don't add CSS properties without clear purpose (e.g., redundant `overflow: hidden` when `overflow-y: scroll` is present)
+- **Disabled elements**: Prefer `cursor: default` (not `not-allowed`) and the `:disabled` pseudo-class (not a `.disabled` class) for native form elements
+- **Hover on disabled**: Use the `&:hover:not(:disabled)` pattern to prevent hover styles from applying to disabled elements
+- Colocate variations and states with their target class using the `.parent &` pattern whenever possible, including hover, focus, active states and pseudo-elements:
+
+  ```scss
+  // GOOD: all .image styles colocated, including parent state variations
+  .image {
+    opacity: 1;
+
+    .card:hover & {
+      opacity: 0.5;
+    }
+  }
+
+  // BAD: styles scattered in parent
+  .card {
+    &:hover .image {
+      opacity: 0.5;
+    }
+  }
+  ```
+
+### Error Handling
+
+- **Error class names** - scoped to the code that throws, with the `Error` suffix: `SitemapError`, not a generic `HttpError`
+- **Error messages** - name the condition (`Connection timeout`), or, when wrapping a cause, the step that failed (`Loading counter`)
+- **Error variable name** - use `error`, not `err` or `e`
+- **Handle once** - either log an error or propagate it, not both. Logging is handling
+
+## Testing
+
+- Vitest checks the finished build in `dist/`: which URLs exist and what crawlers and browsers get from them. How pages look is covered by the parity scripts.
+- Test each decision where it is made, once. Do not test that React or Astro rendered a prop, that a library does its own job, or that a constant equals its literal.
+- A mock must be exactly as strict as the API it replaces: if the real call returns `null` or throws on unknown input, so does the mock. A permissive mock hides the bug it was meant to catch.
+
+## Git & PR Workflow
+
+### Branch Naming
+
+`feature/{feature-name}` or `hotfix/{description}`
+
+### Commits
+
+[Semantic Commit Messages](https://gist.github.com/joshbuchea/6f47e86d2510bce28f8e7f42ae84c716) with scope: `feat(sitemap): add modification date`
+
+- Organize changes into relevant standalone commits
+- Prefer readable, understandable commit history for reviewers
+- Evaluate whether smaller or larger commits make sense for the change
+- Don't amend commits that were already pushed. Amending unpushed commits or when the user explicitly asks is fine
+- In the description, focus on **what** changed and **why**. Don't list changed files, reviewers can see them in the diff
+
+### PR Process
+
+1. Run `npm test` and the parity scripts
+2. Open a PR against `master`. CI runs on every PR, but only a push to `master` deploys
+3. Merge only when the owner asks for it and can check the site right after. Merge stacked PRs in order, one at a time, checking production in between
+4. To roll back, revert the merge commit on `master`, which deploys the previous state
+
+### PR Best Practices
+
+- Keep PRs small and focused
+- Don't mix features with refactoring
+- Update the PR title and description when pushing changes that affect scope. Re-read the current description before editing, to not override edits there unintentionally
+- **PR descriptions** are a high-level summary and self-contained—reviewers shouldn't need to research external docs:
+
+  - **What changed**: Summarize the impact on the site, not code mechanics
+  - **Why**: The goal driving the change
+  - **Technical details**: Include only when design decisions aren't obvious from the diff, or there are tricky edge cases
+  - **Intentional differences**: Everything that the parity scripts report. A difference that isn't listed is a regression
+  - **Testing**: How changes were validated, and what could not be
+  - **Scope boundaries**: What's intentionally out of scope or deferred
+  - **Visuals**: Screenshots for visible changes
+
+## Architecture
+
+### Key Directories
+
+| Directory         | Purpose                                                                          |
+| ----------------- | -------------------------------------------------------------------------------- |
+| `src/pages/`      | Routes, including the `/sitemap.xml` endpoint                                    |
+| `src/layouts/`    | The document shell shared by pages                                               |
+| `src/components/` | React components with their browser scripts, and `Seo`                            |
+| `src/styles/`     | Global styles                                                                    |
+| `src/utils/`      | Helpers without knowledge of the site, a file per subject                        |
+| `src/data/`       | Typed content: site details, social links, works, icons                          |
+| `public/`         | Files served as is. Their paths are public URLs, so moving one breaks links      |
+| `scripts/parity/` | Scripts comparing two builds                                                     |
+| `tests/`          | Tests of the build                                                               |
+
+### Where Code Lives
+
+- **Group by purpose** - A folder holds one feature or concept, and files belonging to one component sit next to it rather than in folders sorted by kind.
+- **One named thing per file** - A file is named after the one thing it holds or the role it plays: `<Component>.tsx`, `<Component>.module.scss`, `<Component>.script.ts`. A lone helper, constant, or type doesn't get a file of its own.
+- **Code lives with what it's about** - A helper, constant, or type that only one file uses stays in that file. Code several files share sits at the narrowest scope that holds them.
+
+### Things to Know
+
+- **Keep Astro's default `compressHTML: 'jsx'`.** With `true`, in `.astro` files whitespace in the source becomes whitespace between inline elements, so merely reformatting a file moves pixels.
+- **The oldest supported browsers are Chrome 80, Edge 80, Firefox 78 and Safari 14**, set in `astro.config.ts` for both CSS and JavaScript. Only syntax gets converted: an API which is newer than these browsers, like `replaceAll`, breaks the whole script there.
+- **The email link has a wrong address until `Email.script.ts` runs.** Every page with the `Email` component has to load it. Run `behavior.mjs` after changing either of them.
+- **Keep `sass-embedded` on 1.x** while Vite's peer dependency requires it. 2.x fails to install.
+- **`astro.config.ts` registers React without its browser part**, to keep the React runtime out of the build. A `client:*` directive would silently render a broken component, and a test catches it.
+- **The dev server serves `/cdn-vampires/` only as `/cdn-vampires/index.html`** and answers 404 without the file name. The build and `npm run preview` are fine.
+- **`/sitemap.xml` is an endpoint**, because `@astrojs/sitemap` writes `sitemap-index.xml` instead, and the URL must not change.
+- **Type checks need `--runExternalCode`**, because TypeScript reads `.astro` files through a content mapper from `node_modules`. It's set up in `contentMappers` of `tsconfig.json`.
+- **`public/.htaccess` never reaches the server**: the CI artifact skips hidden files. Changing it changes nothing in production.
+- **Never add anything to the `build` artifact in CI** besides the site: its whole content gets deployed.

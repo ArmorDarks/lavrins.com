@@ -1,0 +1,20 @@
+---
+import { Footer } from '../components/Footer'
+import { Hero } from '../components/Hero'
+import { Works } from '../components/Works'
+import { SITE } from '../data/site'
+import Base from '../layouts/Base.astro'
+---
+
+<Base title="Sergii Lavrin — Design & Software Development" description={SITE.description} path="/">
+  <Hero slot="header" />
+  <Works />
+  <Fragment slot="footer">
+    <Footer />
+    <script>
+      import { restoreEmails } from '../components/Email.script'
+
+      restoreEmails()
+    </script>
+  </Fragment>
+</Base>

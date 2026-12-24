@@ -2,8 +2,21 @@
 
 > Sergii Lavrin website
 
-Based on [Kotsu](https://github.com/LotusTM/Kotsu).
+Built with [Astro](https://astro.build), React components rendered at build time, TypeScript and Sass.
 
-## Todos
+## Development
 
-- [ ] Migrate to the newer Kotsu version
+Requires the Node.js version from [`.nvmrc`](.nvmrc).
+
+```bash
+git clone https://github.com/ArmorDarks/lavrins.com.git
+cd lavrins.com
+npm ci
+npm run dev
+```
+
+`npm test` checks types, builds the site into `dist/` and tests the build. See [AGENTS.md](AGENTS.md) for other commands, conventions and checks to run before a merge.
+
+## Deployment
+
+Every push to `master` deploys to production with [GitHub Actions](.github/workflows/ci.yml).
