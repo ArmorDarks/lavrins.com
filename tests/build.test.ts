@@ -119,7 +119,7 @@ const getText = (node: DefaultTreeAdapterTypes.ParentNode): string =>
 
       if (!('tagName' in child)) return ''
 
-      return ['span', 'a', 'i'].includes(child.tagName)
+      return ['span', 'a'].includes(child.tagName)
         ? getText(child)
         : ` ${getText(child)} `
     })
