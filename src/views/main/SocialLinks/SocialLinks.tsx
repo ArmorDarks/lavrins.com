@@ -2,7 +2,7 @@ import { Fragment } from 'react'
 
 import { SOCIAL } from '../../../data/site'
 import { Icon } from '../../../components/Icon/Icon'
-import styles from './SocialUrls.module.scss'
+import styles from './SocialLinks.module.scss'
 
 const ITEMS = [
   { label: 'LinkedIn', icon: 'linkedin', url: SOCIAL.linkedin.url },
@@ -10,7 +10,7 @@ const ITEMS = [
   { label: 'Github', icon: 'github', url: SOCIAL.github.url },
 ] as const
 
-export const SocialUrls = () => (
+export const SocialLinks = () => (
   <ul className={styles.root}>
     {ITEMS.map(({ label, icon, url }) => (
       <Fragment key={icon}>
