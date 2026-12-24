@@ -1,16 +1,15 @@
 {
-  // Config files and tests. They run in Node.js only
+  // Config files. They run in Node.js only
   "extends": "astro/tsconfigs/strictest",
   "compilerOptions": {
     "tsBuildInfoFile": "node_modules/.cache/tsc/node.tsbuildinfo",
     "lib": ["ESNext"],
-    // Tests import data of components, which imports images. Types of Vite describe such imports
-    "types": ["node", "vite/client"],
+    "types": ["node"],
     // Node.js loads most of these files directly, so relative imports need extensions
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     // Node.js runs TypeScript by removing types, so it doesn't support enums and other syntax which needs compiling
     "erasableSyntaxOnly": true
   },
-  "include": ["*.config.ts", ".storybook/main.ts", "tests"]
+  "include": ["*.config.ts", ".storybook/main.ts"]
 }

@@ -304,7 +304,8 @@ Each part of the project gets only the globals which exist where it runs. `tscon
 | ----------------------- | ------------------------------------------------------- | -------------------------------------------- |
 | `tsconfig.browser.json` | `.script.ts` files in `src/`                            | Browser, only what the oldest supported have |
 | `tsconfig.app.json`     | The rest of `src/`, stories and `.storybook/preview.ts` | Browser                                      |
-| `tsconfig.node.json`    | Root configs, `.storybook/main.ts` and tests            | Node.js                                      |
+| `tsconfig.node.json`    | Root configs and `.storybook/main.ts`                   | Node.js                                      |
+| `tsconfig.test.json`    | `tests/`                                                | Node.js, and Vite, which loads the tests     |
 | `tsconfig.parity.json`  | `scripts/parity/`                                       | Both, because functions get passed to pages  |
 
 - A new TypeScript file outside of these places fails `npm run lint` with `was not found by the project service`. Add it to the config which matches where it runs.
