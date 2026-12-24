@@ -1,0 +1,24 @@
+.root {
+  position: relative;
+  top: 0.1em;
+  display: inline-block;
+  height: 1em;
+}
+
+.hasSpaceAfter {
+  margin-right: 0.36em;
+}
+
+.canvas {
+  display: block;
+  height: 100%;
+  visibility: hidden;
+}
+
+.svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}

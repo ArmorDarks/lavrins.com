@@ -42,7 +42,7 @@ export const WithIcon = meta.story({
     rel: 'noopener',
     children: (
       <>
-        <Icon name="github" className="Icon--left" /> Open Source activity
+        <Icon name="github" hasSpaceAfter /> Open Source activity
       </>
     ),
   },

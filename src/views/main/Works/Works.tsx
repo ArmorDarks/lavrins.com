@@ -24,7 +24,7 @@ export const Works = () => (
         target="_blank"
         rel="noopener"
       >
-        <Icon name="github" className="Icon--left" /> Open Source activity
+        <Icon name="github" hasSpaceAfter /> Open Source activity
       </Button>
     </p>
   </Section>
