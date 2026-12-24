@@ -21,7 +21,7 @@
     "preview": "astro preview",
     "storybook": "storybook dev --port 6006",
     "build-storybook": "storybook build",
-    "check:types": "astro sync && node node_modules/@typescript/native/bin/tsc --noEmit --runExternalCode",
+    "check:types": "astro sync && node node_modules/@typescript/native/bin/tsc --build --force --noEmit --runExternalCode",
     "lint": "npm run lint:scripts && npm run lint:styles",
     "lint:scripts": "eslint --max-warnings 0",
     "lint:styles": "stylelint \"**/*.{css,scss}\" --ignore-path .gitignore --max-warnings 0",

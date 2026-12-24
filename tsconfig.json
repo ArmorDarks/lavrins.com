@@ -1,20 +1,10 @@
 {
-  "extends": "astro/tsconfigs/strictest",
-  "compilerOptions": {
-    "jsx": "react-jsx",
-    "jsxImportSource": "react"
-  },
-  "include": [
-    "*.config.ts",
-    ".storybook/*",
-    "src",
-    "tests",
-    ".astro/types.d.ts"
-  ],
-  "contentMappers": [
-    {
-      "package": "@astrojs/ts-content-mapper",
-      "extensions": [".astro"]
-    }
+  // Covers no files itself, only points editors, ESLint and `npm run check:types` to the config of each part
+  "files": [],
+  "references": [
+    // Goes first, because `tsconfig.app.json` reaches the same files through imports, but with types of Node.js
+    { "path": "./tsconfig.browser.json" },
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
   ]
 }

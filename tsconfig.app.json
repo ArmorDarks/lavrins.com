@@ -1,0 +1,21 @@
+{
+  // Pages, components and their stories. They render at build time, but `<script>` in `.astro` files runs in browsers
+  "extends": "astro/tsconfigs/strictest",
+  "compilerOptions": {
+    "tsBuildInfoFile": "node_modules/.cache/tsc/app.tsbuildinfo",
+    "lib": ["ESNext", "DOM"],
+    "types": [],
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    // For `<script is:inline>`, which is JavaScript
+    "checkJs": true
+  },
+  "include": ["src", ".storybook/preview.ts", ".astro/types.d.ts"],
+  "exclude": ["src/**/*.script.ts"],
+  "contentMappers": [
+    {
+      "package": "@astrojs/ts-content-mapper",
+      "extensions": [".astro"]
+    }
+  ]
+}
