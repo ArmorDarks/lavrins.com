@@ -23,21 +23,22 @@ const parsePathname = ({ method, url = '' }: http.IncomingMessage) => {
   }
 }
 
-/** `null` for a file which doesn't exist */
-const resolveFile = (file: string) => {
-  try {
-    // Follows symbolic links, because they can lead outside of the build too
-    const realFile = fs.realpathSync(file)
-
-    return fs.statSync(realFile).isFile() ? realFile : null
-  } catch {
-    return null
-  }
-}
-
 /** Serves a build to browsers on this computer only, and nothing outside of its folder */
 export const serve = async (dir: string) => {
   const root = fs.realpathSync(dir)
+  const isInside = (file: string) => file.startsWith(root + path.sep)
+
+  /** `null` for everything that can't be served, so that answers don't tell what exists outside */
+  const readFile = (file: string) => {
+    try {
+      // Symbolic links can lead outside too
+      const realFile = fs.realpathSync(file)
+
+      return isInside(realFile) ? fs.readFileSync(realFile) : null
+    } catch {
+      return null
+    }
+  }
 
   const server = http.createServer((request, response) => {
     const refuse = (status: number) => {
@@ -47,18 +48,22 @@ export const serve = async (dir: string) => {
 
     if (pathname === null) return refuse(400)
 
-    const file = resolveFile(
-      path.join(root, pathname, pathname.endsWith('/') ? 'index.html' : ''),
+    const file = path.join(
+      root,
+      pathname,
+      pathname.endsWith('/') ? 'index.html' : '',
     )
 
-    if (!file) return refuse(404)
+    if (!isInside(file)) return refuse(403)
 
-    if (!file.startsWith(root + path.sep)) return refuse(403)
+    const body = readFile(file)
+
+    if (!body) return refuse(404)
 
     response.writeHead(200, {
       'content-type': MIME[path.extname(file)] ?? 'application/octet-stream',
     })
-    response.end(fs.readFileSync(file))
+    response.end(body)
   })
 
   await new Promise<void>((resolve, reject) => {
