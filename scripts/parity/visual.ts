@@ -71,6 +71,10 @@ const storiesOf = (dir: string) => {
 }
 const baseStories = storiesOf(base)
 const headStories = storiesOf(head)
+
+if (!baseStories !== !headStories)
+  throw new Error(`Only one build is a Storybook: ${baseStories ? base : head}`)
+
 const targets =
   baseStories && headStories
     ? baseStories
@@ -98,7 +102,7 @@ const shoot = async (dir: string) => {
   const { server, origin } = await serve(dir)
   const context = await browser.newContext({ reducedMotion: 'reduce' })
 
-  // Analytics and web fonts are blocked, so results don't depend on the network
+  // Web fonts are blocked, so results don't depend on the network
   await context.route(
     (url) => url.hostname !== 'localhost',
     (route) => route.abort(),
