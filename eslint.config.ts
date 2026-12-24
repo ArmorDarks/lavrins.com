@@ -6,6 +6,7 @@ import prettierConfig from 'eslint-config-prettier'
 import astroPlugin from 'eslint-plugin-astro'
 import { createNodeResolver, importX } from 'eslint-plugin-import-x'
 import a11yPlugin from 'eslint-plugin-jsx-a11y-x'
+import storybookPlugin from 'eslint-plugin-storybook'
 import { defineConfig, includeIgnoreFile } from 'eslint/config'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
@@ -133,6 +134,12 @@ export default defineConfig(
       'no-undef': 'off',
     },
   },
+
+  // Storybook
+  // =========
+
+  storybookPlugin.configs['flat/recommended'],
+  storybookPlugin.configs['flat/csf'],
 
   // Has to be last, because it turns off rules which conflict with Prettier
   prettierConfig,

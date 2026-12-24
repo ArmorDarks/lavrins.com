@@ -4,7 +4,13 @@
     "jsx": "react-jsx",
     "jsxImportSource": "react"
   },
-  "include": ["*.config.ts", "src", "tests", ".astro/types.d.ts"],
+  "include": [
+    "*.config.ts",
+    ".storybook/*",
+    "src",
+    "tests",
+    ".astro/types.d.ts"
+  ],
   "contentMappers": [
     {
       "package": "@astrojs/ts-content-mapper",

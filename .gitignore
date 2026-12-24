@@ -32,6 +32,7 @@ npm-debug.log
 
 ## Build folders
 dist
+storybook-static
 .astro
 
 ## Results of scripts/parity
