@@ -73,7 +73,8 @@ const addedIds = headIds.filter((id) => !baseIds.includes(id))
 const targets = baseIds
   .filter((id) => headIds.includes(id))
   .map((id) => ({
-    name: id.replaceAll('/', '_'),
+    // Becomes a part of file names. Other replacements of slashes could give two pages the same name
+    name: encodeURIComponent(id),
     url: kind === 'story' ? `/iframe.html?id=${id}&viewMode=story` : id,
   }))
 
@@ -162,6 +163,12 @@ const [baseShots, headShots] = await Promise.all([
 ])
 
 await browser.close()
+
+for (const shots of [baseShots, headShots])
+  if (shots.size !== targets.length * WIDTHS.length)
+    throw new Error(
+      `Expected ${targets.length * WIDTHS.length} screenshots, got ${shots.size}`,
+    )
 
 let failures = missingIds.length + problems.size
 

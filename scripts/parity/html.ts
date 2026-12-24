@@ -27,8 +27,6 @@ const pages = basePages.filter((page) => headPages.includes(page))
 const missingPages = basePages.filter((page) => !headPages.includes(page))
 const addedPages = headPages.filter((page) => !basePages.includes(page))
 
-if (pages.length === 0) throw new Error('Builds have no pages in common')
-
 const normalizeAttribute = ({ name, value }: Token.Attribute) => {
   if (name === 'style')
     return value
