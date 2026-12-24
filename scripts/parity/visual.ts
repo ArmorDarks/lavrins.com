@@ -23,14 +23,20 @@ const PAGES = ['/', '/404.html', '/cdn-vampires/']
 
 /** The part of Storybook's `index.json` which matters here */
 const STORYBOOK_INDEX = z.object({
-  entries: z.record(
-    z.string(),
-    z.object({
-      type: z.string(),
-      // Becomes a part of URLs and file names
-      id: z.string().regex(/^[\w-]+$/),
-    }),
-  ),
+  entries: z
+    .record(
+      z.string(),
+      z.object({
+        type: z.enum(['story', 'docs']),
+        // Becomes a part of URLs and file names
+        id: z.string().regex(/^[\w-]+$/),
+      }),
+    )
+    // Keys are unique, so this also rejects repeated ids, which would hide other stories
+    .refine(
+      (entries) => Object.entries(entries).every(([key, { id }]) => key === id),
+      'Key differs from the id of its entry',
+    ),
 })
 
 /** `null` for a build which isn't a Storybook */
