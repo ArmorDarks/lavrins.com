@@ -4,16 +4,22 @@ import { Button } from '../../../components/Button/Button'
 import { Icon } from '../../../components/Icon/Icon'
 import { Section } from '../../../components/Section/Section'
 import { WorkCard } from '../WorkCard/WorkCard'
+import styles from './Works.module.scss'
 
 export const Works = () => (
   <Section minHeight="100vh" hasLargePaddingBottom isContentStretched>
-    <div className="h-childs-space-top">
+    <div>
       {WORKS.map(({ title, image }) => (
-        <WorkCard key={image} title={title} image={image} />
+        <WorkCard
+          key={image}
+          className={styles.card}
+          title={title}
+          image={image}
+        />
       ))}
     </div>
 
-    <p className="h-align--center h-margin-top++">
+    <p className={styles.action}>
       <Button
         size="extraLarge"
         href={SOCIAL.github.url}
