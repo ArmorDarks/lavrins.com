@@ -1,7 +1,7 @@
 ---
-import { Footer } from '../components/Footer'
-import { Hero } from '../components/Hero'
-import { Works } from '../components/Works'
+import { Footer } from '../views/main/Footer/Footer'
+import { Hero } from '../views/main/Hero/Hero'
+import { Works } from '../views/main/Works/Works'
 import { SITE } from '../data/site'
 import Base from '../layouts/Base.astro'
 ---
@@ -16,7 +16,7 @@ import Base from '../layouts/Base.astro'
   <Fragment slot="footer">
     <Footer />
     <script>
-      import { restoreEmails } from '../components/Email.script'
+      import { restoreEmails } from '../views/main/Email/Email.script'
 
       restoreEmails()
     </script>

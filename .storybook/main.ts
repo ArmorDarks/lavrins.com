@@ -8,6 +8,11 @@ export default defineMain({
       files: '**/*.stories.tsx',
       titlePrefix: 'Components',
     },
+    {
+      directory: '../src/views',
+      files: '**/*.stories.tsx',
+      titlePrefix: 'Views',
+    },
   ],
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
   staticDirs: ['../public'],
