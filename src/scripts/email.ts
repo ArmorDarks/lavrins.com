@@ -10,7 +10,7 @@ export const restoreEmails = () => {
   const restoreEmail = ({ target }: Event) => {
     const link = target instanceof Element ? target.closest<HTMLAnchorElement>('a[href^="mailto:"]') : null
 
-    if (link) link.href = link.href.replaceAll(EMAIL_SALT, '')
+    if (link) link.href = link.href.split(EMAIL_SALT).join('')
   }
 
   for (const type of ['pointerover', 'focusin', 'click']) document.addEventListener(type, restoreEmail)
