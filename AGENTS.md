@@ -14,29 +14,34 @@ Source of https://lavrins.com, a personal website. It's a static site built with
 Use the Node.js version from `.nvmrc`.
 
 ```bash
-npm ci               # Install dependencies
-npm run dev          # Development server
-npm run build        # Production build into dist/
-npm run preview      # Serve dist/
-npm run check:types  # Type check .ts, .tsx and .astro files
-npm test             # Type check, build, then run Vitest on the build
-npx vitest run       # Only Vitest, on the existing dist/
+npm ci                   # Install dependencies
+npm run dev              # Development server
+npm run build            # Production build into dist/
+npm run preview          # Serve dist/
+npm run storybook        # Storybook at http://localhost:6006
+npm run build-storybook  # Static Storybook into storybook-static/
+npm run check:types      # Type check all parts of the project, including .astro files
+npm run lint             # ESLint and Stylelint. lint:scripts and lint:styles run one of them
+npm run format           # Fix what linters can fix, then format everything. Ignores errors left for you, lint shows them
+npm run format:check     # Only check formatting
+npm test                 # Type check, build, then run Vitest on the build
+npx vitest run           # Only Vitest, on the existing dist/
 ```
 
 Prefer existing npm scripts from `package.json` instead of running tools directly.
 
 ### Parity Scripts
 
-They compare two builds, except for `behavior.mjs`, and exit with 1 when something differs. Run them after any change of markup, styles or scripts. A difference can be intentional, but every one has to be explained in the PR.
+They compare two builds, except for `behavior.ts`, and exit with 1 when something differs. Run them after any change of markup, styles or scripts. A difference can be intentional, but every one has to be explained in the PR.
 
 ```bash
 npx playwright install chromium                    # Once
 gh run list --branch master --status success       # Find the CI run to compare with
 gh run download <run-id> -n build -D <baseDir>     # Its build, which is what production serves
 
-node scripts/parity/visual.mjs <baseDir> dist      # Pixels, on both sides of every breakpoint
-node scripts/parity/html.mjs <baseDir> dist        # Parsed HTML, including the order of elements and classes
-node scripts/parity/behavior.mjs dist              # The email link by mouse, touch and keyboard. Checks a single build
+node scripts/parity/visual.ts <baseDir> dist       # Pixels, on both sides of every breakpoint
+node scripts/parity/html.ts <baseDir> dist         # Parsed HTML, including the order of elements and classes
+node scripts/parity/behavior.ts dist               # The email link by mouse, touch and keyboard. Checks a single build
 ```
 
 - The bar is 0 different pixels. Don't raise the threshold or drop a page or a width to pass.
@@ -118,6 +123,7 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 
 ### TypeScript
 
+- **TypeScript everywhere** - Config files and scripts are `.ts` too. Node.js runs them directly by removing types, so they can't use enums or other syntax which needs compiling, and they import files with the extension.
 - **Avoid type casting** - Don't use `as Type` casting unless absolutely necessary. Fix the types properly. Casting should be the last resort. `as const` and `satisfies` are fine.
 - **Avoid unnecessary type aliases** - Don't create type aliases for simple unions. Prefer `MyEnum | null` directly instead of `type MyEnumType = MyEnum | null`.
 - **Exhaustive switch statements** - Use `satisfies never` in the `default` case to catch unhandled values at compile time. Always include a fallback return after the check:
@@ -151,6 +157,13 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 - **Spaces between inline elements** - JSX drops line breaks between elements. Where the space is visible, add it explicitly with `{' '}`.
 - **Wrap `<img>` into `<picture>`** - Otherwise React adds a preload link for every image.
 - **Do not leak external details into component properties** - Components should not know _why_ they're in a certain state, only _that_ they are. Prefer generic prop names (`isLarge`) over names of the place that uses the component (`isInFooter`). This improves reusability and reduces coupling.
+
+### Stories
+
+- Stories of a component are in `<Component>.stories.tsx` next to it. Don't set `title`, it comes from the file name.
+- Use the CSF 4 format, `preview.meta()` and `meta.story()`, like in `Icon.stories.tsx`. Storybook is going to remove the older formats.
+- `.storybook/` repeats what the site gets from `src/layouts/Base.astro`: the stylesheet, the `t-base` class and the web font. Change them together.
+- Storybook doesn't read `astro.config.ts`, so Vite settings from there don't apply to stories. `.astro` components can't have stories.
 
 ### Accessibility
 
@@ -196,6 +209,14 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
   }
   ```
 
+### Linting
+
+- Warnings fail too, so a rule is either on or off.
+- Fix the code rather than turn a rule off. Every turned off rule and every `eslint-disable` or `stylelint-disable` needs a comment with the reason.
+- If a rule asks for a change of markup, styles or behavior of the site, don't make it in passing. Turn the rule off with a `@todo`, or make the change in a separate PR.
+- ESLint and Prettier skip everything in `.gitignore`. Stylelint has its own list in `stylelint.config.ts`.
+- ESLint rules which need types don't cover `.astro` files. Type checks do.
+
 ### Error Handling
 
 - **Error class names** - scoped to the code that throws, with the `Error` suffix: `SitemapError`, not a generic `HttpError`
@@ -227,7 +248,7 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 
 ### PR Process
 
-1. Run `npm test` and the parity scripts
+1. Run `npm run lint`, `npm run format:check`, `npm test` and the parity scripts. If components or `.storybook/` changed, run `npm run build-storybook` too
 2. Open a PR against `master`. CI runs on every PR, but only a push to `master` deploys
 3. Merge only when the owner asks for it and can check the site right after. Merge stacked PRs in order, one at a time, checking production in between
 4. To roll back, revert the merge commit on `master`, which deploys the previous state
@@ -251,33 +272,48 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 
 ### Key Directories
 
-| Directory         | Purpose                                                                          |
-| ----------------- | -------------------------------------------------------------------------------- |
-| `src/pages/`      | Routes, including the `/sitemap.xml` endpoint                                    |
-| `src/layouts/`    | The document shell shared by pages                                               |
-| `src/components/` | React components with their browser scripts, and `Seo`                            |
-| `src/styles/`     | Global styles                                                                    |
-| `src/utils/`      | Helpers without knowledge of the site, a file per subject                        |
-| `src/data/`       | Typed content: site details, social links, works, icons                          |
-| `public/`         | Files served as is. Their paths are public URLs, so moving one breaks links      |
-| `scripts/parity/` | Scripts comparing two builds                                                     |
-| `tests/`          | Tests of the build                                                               |
+| Directory         | Purpose                                                                     |
+| ----------------- | --------------------------------------------------------------------------- |
+| `src/pages/`      | Routes, including the `/sitemap.xml` endpoint                               |
+| `src/layouts/`    | The document shell shared by pages                                          |
+| `src/components/` | React components with their browser scripts, and `Seo`                      |
+| `src/styles/`     | Global styles                                                               |
+| `src/data/`       | Typed content: site details, social links, works, icons                     |
+| `.storybook/`     | Storybook settings                                                          |
+| `public/`         | Files served as is. Their paths are public URLs, so moving one breaks links |
+| `scripts/parity/` | Scripts comparing two builds                                                |
+| `tests/`          | Tests of the build                                                          |
+
+### TypeScript Configs
+
+Each part of the project gets only the globals which exist where it runs. `tsconfig.json` covers no files, it only refers to the others, and editors, ESLint, Storybook and `npm run check:types` find the right one through it. All of them only check types: Astro and Storybook do the building.
+
+| Config                  | Files                                                   | Globals                                      |
+| ----------------------- | ------------------------------------------------------- | -------------------------------------------- |
+| `tsconfig.browser.json` | `.script.ts` files in `src/`                            | Browser, only what the oldest supported have |
+| `tsconfig.app.json`     | The rest of `src/`, stories and `.storybook/preview.ts` | Browser                                      |
+| `tsconfig.node.json`    | Root configs, `.storybook/main.ts` and tests            | Node.js                                      |
+| `tsconfig.parity.json`  | `scripts/parity/`                                       | Both, because functions get passed to pages  |
+
+- A new TypeScript file outside of these places fails `npm run lint` with `was not found by the project service`. Add it to the config which matches where it runs.
+- Types of Astro bring globals of Node.js into `tsconfig.app.json`, so there TypeScript doesn't notice them. Keep code for the browser in `.script.ts` files, and only call it from `<script>` in `.astro` files.
 
 ### Where Code Lives
 
 - **Group by purpose** - A folder holds one feature or concept, and files belonging to one component sit next to it rather than in folders sorted by kind.
-- **One named thing per file** - A file is named after the one thing it holds or the role it plays: `<Component>.tsx`, `<Component>.module.scss`, `<Component>.script.ts`. A lone helper, constant, or type doesn't get a file of its own.
+- **One named thing per file** - A file is named after the one thing it holds or the role it plays: `<Component>.tsx`, `<Component>.module.scss`, `<Component>.stories.tsx`, `<Component>.script.ts`. A lone helper, constant, or type doesn't get a file of its own.
 - **Code lives with what it's about** - A helper, constant, or type that only one file uses stays in that file. Code several files share sits at the narrowest scope that holds them.
 
 ### Things to Know
 
 - **Keep Astro's default `compressHTML: 'jsx'`.** With `true`, in `.astro` files whitespace in the source becomes whitespace between inline elements, so merely reformatting a file moves pixels.
-- **The oldest supported browsers are Chrome 80, Edge 80, Firefox 78 and Safari 14**, set in `astro.config.ts` for both CSS and JavaScript. Only syntax gets converted: an API which is newer than these browsers, like `replaceAll`, breaks the whole script there.
-- **The email link has a wrong address until `Email.script.ts` runs.** Every page with the `Email` component has to load it. Run `behavior.mjs` after changing either of them.
+- **The oldest supported browsers are Chrome 80, Edge 80, Firefox 78 and Safari 14**, set in `astro.config.ts` for both CSS and JavaScript. Only syntax gets converted: an API which is newer than these browsers, like `replaceAll`, breaks the whole script there. Type checks catch it in `.script.ts` files.
+- **The email link has a wrong address until `Email.script.ts` runs.** Every page with the `Email` component has to load it. Run `behavior.ts` after changing either of them.
 - **Keep `sass-embedded` on 1.x** while Vite's peer dependency requires it. 2.x fails to install.
 - **`astro.config.ts` registers React without its browser part**, to keep the React runtime out of the build. A `client:*` directive would silently render a broken component, and a test catches it.
 - **The dev server serves `/cdn-vampires/` only as `/cdn-vampires/index.html`** and answers 404 without the file name. The build and `npm run preview` are fine.
 - **`/sitemap.xml` is an endpoint**, because `@astrojs/sitemap` writes `sitemap-index.xml` instead, and the URL must not change.
-- **Type checks need `--runExternalCode`**, because TypeScript reads `.astro` files through a content mapper from `node_modules`. It's set up in `contentMappers` of `tsconfig.json`.
+- **There are two TypeScript packages.** `typescript` is version 6, because typescript-eslint doesn't support newer ones. `@typescript/native` is version 7, which checks types, including `.astro` files, and generates prop tables in Storybook. Both have a `tsc` command, so don't run `npx tsc`, use `npm run check:types`. Once typescript-eslint supports TypeScript 7, keep only `typescript`.
+- **Type checks need `--runExternalCode`**, because TypeScript reads `.astro` files through a content mapper from `node_modules`. It's set up in `contentMappers` of `tsconfig.app.json`.
 - **`public/.htaccess` never reaches the server**: the CI artifact skips hidden files. Changing it changes nothing in production.
-- **Never add anything to the `build` artifact in CI** besides the site: its whole content gets deployed.
+- **Never add anything to the `build` artifact in CI** besides the site: its whole content gets deployed. Storybook has its own artifact.

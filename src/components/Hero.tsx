@@ -14,8 +14,9 @@ export const Hero = () => (
       className="h-text+ h-line-height--flexible h-font-weight--lighter h-margin-top+"
       style={{ maxWidth: '25em' }}
     >
-      As&nbsp;a&nbsp;Product Designer and Software Engineer, I&nbsp;solve complex problems, help reach business goals,
-      improve user experience, and make our world a&nbsp;better place.
+      As&nbsp;a&nbsp;Product Designer and Software Engineer, I&nbsp;solve
+      complex problems, help reach business goals, improve user experience, and
+      make our world a&nbsp;better place.
     </p>
   </Section>
 )

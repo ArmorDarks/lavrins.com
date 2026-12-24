@@ -36,6 +36,31 @@ jobs:
           path: dist
           if-no-files-found: error
 
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Lint
+        run: npm run lint
+      - name: Check formatting
+        if: ${{ !cancelled() }}
+        run: npm run format:check
+
+  storybook:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Build Storybook
+        run: npm run build-storybook
+      # A separate artifact, because the whole content of `build` gets deployed
+      - uses: actions/upload-artifact@v7
+        with:
+          name: storybook
+          path: storybook-static
+          if-no-files-found: error
+
   deploy:
     needs: [test, build]
     if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'

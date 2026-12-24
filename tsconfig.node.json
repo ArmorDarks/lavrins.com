@@ -1,0 +1,15 @@
+{
+  // Config files and tests. They run in Node.js only
+  "extends": "astro/tsconfigs/strictest",
+  "compilerOptions": {
+    "tsBuildInfoFile": "node_modules/.cache/tsc/node.tsbuildinfo",
+    "lib": ["ESNext"],
+    "types": ["node"],
+    // Node.js loads most of these files directly, so relative imports need extensions
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    // Node.js runs TypeScript by removing types, so it doesn't support enums and other syntax which needs compiling
+    "erasableSyntaxOnly": true
+  },
+  "include": ["*.config.ts", ".storybook/main.ts", "tests"]
+}

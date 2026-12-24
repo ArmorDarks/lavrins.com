@@ -1,6 +1,7 @@
 import react from '@astrojs/react'
 import type { AstroIntegration } from 'astro'
 import { defineConfig } from 'astro/config'
+
 import { SITE } from './src/data/site.ts'
 
 /** Oldest supported browsers. Applies to syntax of both CSS and JavaScript, but nothing adds missing browser APIs */
@@ -20,7 +21,8 @@ const buildTimeReact = (): AstroIntegration => {
       'astro:config:setup': (options) =>
         integration.hooks['astro:config:setup']?.({
           ...options,
-          addRenderer: ({ clientEntrypoint: _, ...renderer }) => options.addRenderer(renderer),
+          addRenderer: ({ clientEntrypoint: _, ...renderer }) =>
+            options.addRenderer(renderer),
         }),
     },
   }

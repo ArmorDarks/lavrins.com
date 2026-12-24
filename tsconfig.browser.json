@@ -1,0 +1,11 @@
+{
+  // Scripts of the site. They run in browsers only
+  "extends": "astro/tsconfigs/strictest",
+  "compilerOptions": {
+    "tsBuildInfoFile": "node_modules/.cache/tsc/browser.tsbuildinfo",
+    // Nothing adds missing APIs, so only those which the oldest supported browsers have, see `astro.config.ts`
+    "lib": ["ES2020", "DOM"],
+    "types": []
+  },
+  "include": ["src/**/*.script.ts"]
+}
