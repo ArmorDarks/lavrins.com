@@ -20,7 +20,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "check:types": "astro sync && node node_modules/@typescript/native/bin/tsc --noEmit --runExternalCode",
-    "test": "npm run check:types && npm run build && vitest run"
+    "test": "npm run check:types && npm run build && vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@astrojs/react": "7.1.11",
@@ -39,6 +41,8 @@
     "pixelmatch": "8.0.0",
     "playwright": "1.66.1",
     "pngjs": "7.0.0",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
     "sass-embedded": "1.109.0",
     "typescript": "6.0.3",
     "vitest": "5.1.2"

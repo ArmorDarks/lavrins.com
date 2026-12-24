@@ -1,0 +1,9 @@
+# In addition to everything in `.gitignore`
+
+package-lock.json
+
+# Served as is
+public
+
+# @todo Remove together with the file, once it's split into SCSS modules. It's compiled CSS, not source code
+src/styles/style.scss
