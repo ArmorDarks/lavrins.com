@@ -32,6 +32,7 @@ const createBuildTimeReact = (): AstroIntegration => {
 export default defineConfig({
   site: SITE.homepage,
   integrations: [createBuildTimeReact()],
+  // `public/.htaccess` has this name too, for the long cache
   build: { assets: 'assets' },
   vite: {
     plugins: [svgr()],
