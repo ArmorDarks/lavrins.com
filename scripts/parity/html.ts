@@ -1,7 +1,7 @@
 // Usage: node scripts/parity/html.ts <baseDir> <headDir>
 // Compares parsed HTML as ordered trees and prints the difference. Any mismatch fails.
 // Ignores only what parsing makes meaningless or what changes in every build: order of attributes, amount of whitespace,
-// formatting of inline styles, and hashes in URLs of assets.
+// formatting of inline styles, and hashes in URLs of assets and in class names of CSS modules.
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -26,6 +26,10 @@ const normalizeAttribute = ({ name, value }: Token.Attribute) => {
       .trim()
       .replace(/\s*([:;,])\s*/g, '$1')
       .replace(/;$/, '')
+
+  // `_title_1x2y3_10` ends with a hash of the whole stylesheet and a line, so any change of styles changes it
+  if (name === 'class')
+    return value.replace(/(?<!\S)(_[a-zA-Z0-9]+)_[\w-]{5}_\d+(?!\S)/g, '$1')
 
   if (name !== 'href' && name !== 'src') return value
 
