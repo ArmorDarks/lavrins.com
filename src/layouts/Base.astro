@@ -1,4 +1,5 @@
 ---
+import '../styles/global.scss'
 import '../styles/style.scss'
 import Seo from './Seo.astro'
 import { SITE } from '../data/site'
@@ -15,7 +16,7 @@ const { title, description, path, class: className } = Astro.props
 
 <!doctype html>
 <html
-  class:list={['t-base', 'no-js', className]}
+  class:list={['no-js', className]}
   lang="en-US"
   vocab="https://schema.org/"
 >

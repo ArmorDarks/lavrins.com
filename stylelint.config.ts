@@ -11,9 +11,6 @@ export default {
     // @todo Remove once it's split into SCSS modules. It's compiled CSS, not source code
     'src/styles/style.scss',
   ],
-  // @todo Remove together with `style.scss`. Until then it's the only stylesheet, so there is nothing to lint
-  allowEmptyInput: true,
-
   // Fails on disable comments which no longer suppress anything or don't explain why
   reportNeedlessDisables: true,
   reportDescriptionlessDisables: true,
@@ -82,4 +79,28 @@ export default {
     'scss/selector-no-redundant-nesting-selector': true,
     'scss/selector-no-union-class-name': true,
   },
+
+  overrides: [
+    {
+      files: ['src/styles/global.scss'],
+      rules: {
+        // The reset applies to every element
+        'selector-max-universal': 1,
+        // Print styles override components, whose classes are stronger than selectors of elements
+        'declaration-no-important': null,
+        // `a[href]`, because other elements can have `href` too
+        'selector-no-qualifying-type': [true, { ignore: ['attribute'] }],
+        // Safari and Firefox on phones support only the prefixed versions
+        'property-no-vendor-prefix': [
+          true,
+          {
+            ignoreProperties: [
+              '-webkit-text-size-adjust',
+              '-moz-text-size-adjust',
+            ],
+          },
+        ],
+      },
+    },
+  ],
 } satisfies Config
