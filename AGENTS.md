@@ -172,7 +172,7 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
   - `className` which a parent passes can only add what the component doesn't set, like a margin. To override something, add a variant.
   - No selector in `global.scss` is exactly as strong as a single class.
 
-- `global.scss` prints all text in black with `!important`. Text which has to keep its color in print needs the `primary-text` mixin. Modules don't need `!important` for anything else.
+- `global.scss` prints all text in black with `!important`. Text which has to keep its color in print needs the `accent-text` mixin. Modules don't need `!important` for anything else.
 - Tablet styles are for `screen`, so that the printed page keeps the narrow layout.
 
 ### SCSS Guidelines

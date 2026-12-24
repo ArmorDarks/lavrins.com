@@ -59,7 +59,7 @@ html {
 
 ::selection {
   color: $strongTextColor;
-  background-color: $primaryColor;
+  background-color: $accentColor;
 }
 
 // Elements
@@ -150,7 +150,7 @@ html {
 // =====
 
 @media print {
-  // Black text on white paper, whatever classes of components set. Only accents keep their color, see `primary-text`
+  // Black text on white paper, whatever classes of components set. Only accents keep their color, see `accent-text`
   *,
   ::before,
   ::after {
