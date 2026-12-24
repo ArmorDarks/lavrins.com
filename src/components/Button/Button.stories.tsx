@@ -20,13 +20,13 @@ export const Default = meta.story({
 /** On narrow screens the text takes two lines */
 export const LargeText = meta.story({
   args: {
-    className: 'h-text--em+--',
+    size: 'large',
     href: '/',
     children: 'Maybe go to the main?',
   },
   decorators: [
     (Story) => (
-      <div className="h-align--center">
+      <div style={{ textAlign: 'center' }}>
         <Story />
       </div>
     ),
@@ -36,7 +36,7 @@ export const LargeText = meta.story({
 /** The text grows from the tablet width */
 export const WithIcon = meta.story({
   args: {
-    className: 'h-text--em+--- h-h2@tablet h-font-weight--lighter',
+    size: 'extraLarge',
     href: SOCIAL.github.url,
     target: '_blank',
     rel: 'noopener',

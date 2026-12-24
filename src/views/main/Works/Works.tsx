@@ -19,7 +19,7 @@ export const Works = () => (
 
     <p className="h-align--center h-margin-top++">
       <Button
-        className="h-text--em+--- h-h2@tablet h-font-weight--lighter"
+        size="extraLarge"
         href={SOCIAL.github.url}
         target="_blank"
         rel="noopener"

@@ -16,16 +16,6 @@
     letter-spacing: 0.25em;
   }
 }
-.Btn {
-  display: inline-block;
-  vertical-align: middle;
-  margin: 0;
-  text-decoration: none;
-}
-.Btn:focus,
-.Btn:hover {
-  text-decoration: none;
-}
 .o-panel {
   display: -webkit-box;
   display: -ms-flexbox;
@@ -39,23 +29,6 @@
   .o-panel {
     display: block;
   }
-}
-.Btn {
-  position: relative;
-  border-color: rgba(39, 254, 86, 0.25);
-  border-width: 1px;
-  font-weight: 200;
-  padding: 0.85em 1em;
-}
-.Btn:hover {
-  border-color: rgba(39, 254, 86, 0.125);
-}
-.Btn\+ {
-  padding: 1em 1.5em;
-}
-.Btn--wide {
-  padding-right: 1.5em;
-  padding-left: 1.5em;
 }
 .Icon--left {
   margin-right: 0.36em;
@@ -214,10 +187,6 @@
   font-size: 24px;
   line-height: 1.275;
 }
-.h-text--em\+--- {
-  font-size: 1.25em;
-  line-height: 1.36;
-}
 .h-text--em\+-- {
   font-size: 1.5em;
   line-height: 1.1333333333;
@@ -234,11 +203,6 @@
   line-height: 1.7;
 }
 @media only screen and (min-width: 720px) {
-  .h-h2\@tablet {
-    font-weight: inherit;
-    font-size: 36px;
-    line-height: 1.7;
-  }
   .h-extra-h\@tablet {
     font-size: 48px;
     line-height: 1.275;
@@ -258,8 +222,4 @@
 }
 .h-1\/1 {
   width: 100% !important;
-}
-.Btn {
-  -webkit-transition: all 0.3s ease-out !important;
-  transition: all 0.3s ease-out !important;
 }

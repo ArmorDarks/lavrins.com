@@ -21,7 +21,7 @@ export const NotFound = () => (
       I tried hard, but did not find that page
     </p>
     <p className="h-margin-top+">
-      <Button className="h-text--em+--" href="/">
+      <Button size="large" href="/">
         Maybe go to the main?
       </Button>
     </p>

@@ -1,0 +1,39 @@
+@use '../../styles/tokens' as *;
+
+.root {
+  position: relative;
+  display: inline-block;
+  padding: 1em 1.5em;
+  vertical-align: middle;
+
+  font-weight: 200;
+  text-decoration: none;
+
+  border: 1px solid rgba($primaryColor, 0.25);
+
+  transition: all 0.3s ease-out;
+
+  &:hover {
+    border-color: rgba($primaryColor, 0.125);
+  }
+}
+
+// Sizes
+// =====
+// After `.root`, because they override it
+
+.large {
+  font-size: 1.5em;
+  line-height: calc(1.7 / 1.5); // Lines stay as tall as in the base text
+}
+
+.extraLarge {
+  font-size: 1.25em;
+  font-weight: 100;
+  line-height: calc(1.7 / 1.25); // Lines stay as tall as in the base text
+
+  @media screen and (min-width: $tablet) {
+    font-size: 36px;
+    line-height: 1.7;
+  }
+}
