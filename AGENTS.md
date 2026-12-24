@@ -149,7 +149,7 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 - Use the CSF 4 format, `preview.meta()` and `meta.story()`, like in `Icon.stories.tsx`. Storybook is going to remove the older formats.
 - Give a component in its stories what the page gives it on the site: call its script at the top of the file, like in `Email.stories.tsx`, and add what it takes from its parents with a decorator, like the centered text in `Button.stories.tsx`.
 - `.storybook/` repeats what the site gets from `src/layouts/Base.astro`: the global stylesheet and the web font. Change them together.
-- Storybook doesn't read `astro.config.ts`, so Vite settings from there don't apply to stories. `.astro` components can't have stories.
+- Storybook doesn't read `astro.config.ts`, so Vite settings from there don't apply to stories. Plugins which components need, like the one for SVG files, are in `.storybook/main.ts` too. `.astro` components can't have stories.
 
 ### Accessibility
 
@@ -163,6 +163,7 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 - Styles of a component belong to its own SCSS module, `<Component>.module.scss`, next to the component. The module has everything the component needs, so that it can be read and changed without looking elsewhere.
 - Repeating a few declarations in several modules is fine. Extract only what is important and has to stay the same everywhere, like brand colors, breakpoints or the spacing unit, not everything that happens to look alike.
 - `src/styles/` has only what the whole site shares: `global.scss` with styles of elements and of the page itself, and `_tokens.scss` with constants for modules. Classes belong to modules.
+- Static SVG graphics live in `.svg` files next to the component, even when used once, not as inline `<svg>` or strings with paths. Import them with `?react` as a component, like in `Icon.tsx`, or with `?url`. Colors which follow the text are `currentColor` in the file.
 - Lines of larger text take whole lines of the base text. Get their `line-height` from `get-line-height()` in `_tokens.scss` instead of writing a number.
 - **`.root` is the class of the top element** of a component, whatever the element is, like `<a>` of `Button`. Elements inside are named by their role, and variants are separate classes which `clsx` adds to `.root`. A top element without styles of its own gets no `.root`, like in `Hero`, and neither does one which only a variant styles, like in `Email`.
 - **Order of modules isn't guaranteed**, and neither is their order with `global.scss`, so nothing can rely on it:
@@ -273,7 +274,7 @@ Each part of the project gets only the globals which exist where it runs. `tscon
 - **Group by purpose** - A folder holds one feature or concept, and files belonging to one component sit next to it rather than in folders sorted by kind.
 - **Parts of a page live in its view** - A component starts in `src/views/<page>/`. It belongs to `src/components/` when it's used in several places, even on the same page, or when it's a general building block that knows nothing about the page, like `Icon`. Views are separate from `src/pages/`, because Astro turns files there into routes.
 - **A folder per component** - `Hero/Hero.tsx`, even while it's the only file there. Its story, styles, script and data go to the same folder. Import the file itself, there are no `index.ts` files.
-- **Images live next to the component** - Images which a component uses are in its folder, like `Works/images/`, and get imported with `?url`. A missing one fails the build, and a changed one gets a new URL. Only files which need a fixed URL go to `public/`: favicons, the manifest, `robots.txt`, images for social networks, and the `/cdn-vampires/` page.
+- **Images live next to the component** - Images which a component uses are in its folder, like `Works/images/`, and get imported with `?url`, or with `?react` for SVG files which need styles of the page. A missing one fails the build, and a changed one gets a new URL. Only files which need a fixed URL go to `public/`: favicons, the manifest, `robots.txt`, images for social networks, and the `/cdn-vampires/` page.
 - **One named thing per file** - A file is named after the one thing it holds or the role it plays: `<Component>.tsx`, `<Component>.module.scss`, `<Component>.stories.tsx`, `<Component>.script.ts`, `<Component>.data.ts`. A lone helper, constant, or type doesn't get a file of its own.
 - **No file names which differ only in case** - `works.ts` next to `Works.tsx` breaks the build on macOS, where `./Works` finds `works.ts` first.
 - **Code lives with what it's about** - A helper, constant, or type that only one file uses stays in that file. Code several files share sits at the narrowest scope that holds them.

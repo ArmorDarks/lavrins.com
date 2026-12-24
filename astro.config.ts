@@ -3,6 +3,7 @@ import { basename, relative } from 'node:path'
 import react from '@astrojs/react'
 import type { AstroIntegration } from 'astro'
 import { defineConfig } from 'astro/config'
+import svgr from 'vite-plugin-svgr'
 
 import { SITE } from './src/data/site.ts'
 
@@ -35,6 +36,7 @@ export default defineConfig({
   build: { inlineStylesheets: 'never' },
   integrations: [buildTimeReact()],
   vite: {
+    plugins: [svgr()],
     css: {
       modules: {
         /**
