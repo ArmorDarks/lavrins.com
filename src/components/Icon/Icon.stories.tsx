@@ -1,4 +1,4 @@
-import preview from '../../.storybook/preview'
+import preview from '../../../.storybook/preview'
 import { Icon } from './Icon'
 
 const meta = preview.meta({ component: Icon })

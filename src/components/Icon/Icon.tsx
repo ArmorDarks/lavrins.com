@@ -1,6 +1,6 @@
 import { clsx } from 'clsx'
 
-import { ICONS } from '../data/icons'
+import { ICONS } from './icons'
 
 interface IconProps {
   name: keyof typeof ICONS

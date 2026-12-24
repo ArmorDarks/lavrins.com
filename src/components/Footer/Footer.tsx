@@ -1,7 +1,7 @@
-import { CONTACTS } from '../data/site'
-import { Email } from './Email'
-import { Section } from './Section'
-import { SocialUrls } from './SocialUrls'
+import { CONTACTS } from '../../data/site'
+import { Email } from '../Email/Email'
+import { Section } from '../Section/Section'
+import { SocialUrls } from '../SocialUrls/SocialUrls'
 
 export const Footer = () => (
   <Section as="footer" minHeight="100vh" className="Footer">

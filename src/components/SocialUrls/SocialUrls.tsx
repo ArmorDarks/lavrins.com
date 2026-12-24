@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 
-import { SOCIAL } from '../data/site'
-import { Icon } from './Icon'
+import { SOCIAL } from '../../data/site'
+import { Icon } from '../Icon/Icon'
 
 const ITEMS = [
   { label: 'LinkedIn', icon: 'linkedin', url: SOCIAL.linkedin.url },
