@@ -14,13 +14,18 @@ Source of https://lavrins.com, a personal website. It's a static site built with
 Use the Node.js version from `.nvmrc`.
 
 ```bash
-npm ci               # Install dependencies
-npm run dev          # Development server
-npm run build        # Production build into dist/
-npm run preview      # Serve dist/
-npm run check:types  # Type check .ts, .tsx and .astro files
-npm test             # Type check, build, then run Vitest on the build
-npx vitest run       # Only Vitest, on the existing dist/
+npm ci                   # Install dependencies
+npm run dev              # Development server
+npm run build            # Production build into dist/
+npm run preview          # Serve dist/
+npm run storybook        # Storybook at http://localhost:6006
+npm run build-storybook  # Static Storybook into storybook-static/
+npm run check:types      # Type check .ts, .tsx and .astro files
+npm run lint             # ESLint and Stylelint. lint:scripts and lint:styles run one of them
+npm run format           # Format everything with Prettier and fix what linters can fix
+npm run format:check     # Only check formatting
+npm test                 # Type check, build, then run Vitest on the build
+npx vitest run           # Only Vitest, on the existing dist/
 ```
 
 Prefer existing npm scripts from `package.json` instead of running tools directly.
@@ -152,6 +157,13 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 - **Wrap `<img>` into `<picture>`** - Otherwise React adds a preload link for every image.
 - **Do not leak external details into component properties** - Components should not know _why_ they're in a certain state, only _that_ they are. Prefer generic prop names (`isLarge`) over names of the place that uses the component (`isInFooter`). This improves reusability and reduces coupling.
 
+### Stories
+
+- Stories of a component are in `<Component>.stories.tsx` next to it. Don't set `title`, it comes from the file name.
+- Use the CSF 4 format, `preview.meta()` and `meta.story()`, like in `Icon.stories.tsx`. Storybook is going to remove the older formats.
+- `.storybook/` repeats what the site gets from `src/layouts/Base.astro`: the stylesheet, the `t-base` class and the web font. Change them together.
+- Storybook doesn't read `astro.config.ts`, so Vite plugins from there, like `?inline-script` imports, don't work in stories. `.astro` components can't have stories.
+
 ### Accessibility
 
 - `role='presentation'`, `aria-hidden`, or `alt=''` on decorative elements
@@ -196,6 +208,14 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
   }
   ```
 
+### Linting
+
+- Warnings fail too, so a rule is either on or off.
+- Fix the code rather than turn a rule off. Every turned off rule and every `eslint-disable` or `stylelint-disable` needs a comment with the reason.
+- If a rule asks for a change of markup, styles or behavior of the site, don't make it in passing. Turn the rule off with a `@todo`, or make the change in a separate PR.
+- Linters and Prettier skip everything in `.gitignore`.
+- ESLint rules which need types don't cover `.astro` files. Type checks do.
+
 ### Error Handling
 
 - **Error class names** - scoped to the code that throws, with the `Error` suffix: `SitemapError`, not a generic `HttpError`
@@ -227,7 +247,7 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 
 ### PR Process
 
-1. Run `npm test` and the parity scripts
+1. Run `npm run lint`, `npm run format:check`, `npm test` and the parity scripts. If components or `.storybook/` changed, run `npm run build-storybook` too
 2. Open a PR against `master`. CI runs on every PR, but only a push to `master` deploys
 3. Merge only when the owner asks for it and can check the site right after. Merge stacked PRs in order, one at a time, checking production in between
 4. To roll back, revert the merge commit on `master`, which deploys the previous state
@@ -259,6 +279,7 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 | `src/styles/`     | Global styles                                                               |
 | `src/utils/`      | Helpers without knowledge of the site, a file per subject                   |
 | `src/data/`       | Typed content: site details, social links, works, icons                     |
+| `.storybook/`     | Storybook settings                                                          |
 | `public/`         | Files served as is. Their paths are public URLs, so moving one breaks links |
 | `scripts/parity/` | Scripts comparing two builds                                                |
 | `tests/`          | Tests of the build                                                          |
@@ -266,7 +287,7 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 ### Where Code Lives
 
 - **Group by purpose** - A folder holds one feature or concept, and files belonging to one component sit next to it rather than in folders sorted by kind.
-- **One named thing per file** - A file is named after the one thing it holds or the role it plays: `<Component>.tsx`, `<Component>.module.scss`, `<Component>.script.ts`. A lone helper, constant, or type doesn't get a file of its own.
+- **One named thing per file** - A file is named after the one thing it holds or the role it plays: `<Component>.tsx`, `<Component>.module.scss`, `<Component>.stories.tsx`, `<Component>.script.ts`. A lone helper, constant, or type doesn't get a file of its own.
 - **Code lives with what it's about** - A helper, constant, or type that only one file uses stays in that file. Code several files share sits at the narrowest scope that holds them.
 
 ### Things to Know
@@ -278,6 +299,7 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 - **`astro.config.ts` registers React without its browser part**, to keep the React runtime out of the build. A `client:*` directive would silently render a broken component, and a test catches it.
 - **The dev server serves `/cdn-vampires/` only as `/cdn-vampires/index.html`** and answers 404 without the file name. The build and `npm run preview` are fine.
 - **`/sitemap.xml` is an endpoint**, because `@astrojs/sitemap` writes `sitemap-index.xml` instead, and the URL must not change.
+- **There are two TypeScript packages.** `typescript` is version 6, because typescript-eslint doesn't support newer ones. `@typescript/native` is version 7, which checks types, including `.astro` files, and generates prop tables in Storybook. Both have a `tsc` command, so don't run `npx tsc`, use `npm run check:types`. Once typescript-eslint supports TypeScript 7, keep only `typescript`.
 - **Type checks need `--runExternalCode`**, because TypeScript reads `.astro` files through a content mapper from `node_modules`. It's set up in `contentMappers` of `tsconfig.json`.
 - **`public/.htaccess` never reaches the server**: the CI artifact skips hidden files. Changing it changes nothing in production.
-- **Never add anything to the `build` artifact in CI** besides the site: its whole content gets deployed.
+- **Never add anything to the `build` artifact in CI** besides the site: its whole content gets deployed. Storybook has its own artifact.

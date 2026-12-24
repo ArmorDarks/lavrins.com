@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-`npm test` checks types, builds the site into `dist/` and tests the build. See [AGENTS.md](AGENTS.md) for other commands, conventions and checks to run before a merge.
+`npm test` checks types, builds the site into `dist/` and tests the build. `npm run storybook` shows components in isolation. See [AGENTS.md](AGENTS.md) for other commands, conventions and checks to run before a merge.
 
 ## Deployment
 
