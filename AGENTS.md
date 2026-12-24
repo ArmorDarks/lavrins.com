@@ -276,8 +276,8 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 | ----------------- | --------------------------------------------------------------------------- |
 | `src/pages/`      | Routes, including the `/sitemap.xml` endpoint                               |
 | `src/layouts/`    | The document shell shared by pages, and its head tags in `Seo`              |
-| `src/views/`      | Components of a single page, in a folder per page, like `main/`             |
-| `src/components/` | Components shared by several pages                                          |
+| `src/views/`      | Parts of a page, in a folder per page, like `main/`                         |
+| `src/components/` | Components used in several places, and general building blocks              |
 | `src/styles/`     | Global styles                                                               |
 | `src/data/`       | Typed content used in several places: site details, social links, contacts  |
 | `.storybook/`     | Storybook settings                                                          |
@@ -302,7 +302,7 @@ Each part of the project gets only the globals which exist where it runs. `tscon
 ### Where Code Lives
 
 - **Group by purpose** - A folder holds one feature or concept, and files belonging to one component sit next to it rather than in folders sorted by kind.
-- **Components start in the view that uses them** - A component of a single page lives in `src/views/<page>/`. Move it to `src/components/` when a second page needs it, not earlier. Views are separate from `src/pages/`, because Astro turns files there into routes.
+- **Parts of a page live in its view** - A component starts in `src/views/<page>/`. It belongs to `src/components/` when it's used in several places, even on the same page, or when it's a general building block that knows nothing about the page, like `Icon`. Views are separate from `src/pages/`, because Astro turns files there into routes.
 - **A folder per component** - `Hero/Hero.tsx`, even while it's the only file there. Its story, styles, script and data go to the same folder. Import the file itself, there are no `index.ts` files.
 - **One named thing per file** - A file is named after the one thing it holds or the role it plays: `<Component>.tsx`, `<Component>.module.scss`, `<Component>.stories.tsx`, `<Component>.script.ts`, `<Component>.data.ts`. A lone helper, constant, or type doesn't get a file of its own.
 - **No file names which differ only in case** - `works.ts` next to `Works.tsx` breaks the build on macOS, where `./Works` finds `works.ts` first.
