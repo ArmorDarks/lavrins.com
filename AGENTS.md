@@ -44,6 +44,7 @@ node scripts/parity/html.ts <baseDir> dist         # Parsed HTML, including the 
 node scripts/parity/behavior.ts dist               # The email link by mouse, touch and keyboard. Checks a single build
 ```
 
+- Given two builds of Storybook, `visual.ts` compares stories instead of pages. CI keeps its build as the `storybook` artifact.
 - The bar is 0 different pixels. Don't raise the threshold or drop a page or a width to pass.
 - Don't use the live HTML as the base: the CDN rewrites email links in it.
 - The scripts use Chromium, block web fonts and don't cover hover or focus. Check those by hand, also in Safari and Firefox.
@@ -169,7 +170,8 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 ### Accessibility
 
 - `role='presentation'`, `aria-hidden`, or `alt=''` on decorative elements
-- `aria-label` on elements without text (icon buttons)
+- `Icon` hides itself from screen readers, so links and buttons with only an icon need an `aria-label`
+- Long transitions only inside of `@media (prefers-reduced-motion: no-preference)`
 - `:focus-visible` for keyboard-only focus outlines
 - Everything that works on hover also has to work on keyboard focus
 
@@ -316,7 +318,7 @@ Each part of the project gets only the globals which exist where it runs. `tscon
 - **Group by purpose** - A folder holds one feature or concept, and files belonging to one component sit next to it rather than in folders sorted by kind.
 - **Parts of a page live in its view** - A component starts in `src/views/<page>/`. It belongs to `src/components/` when it's used in several places, even on the same page, or when it's a general building block that knows nothing about the page, like `Icon`. Views are separate from `src/pages/`, because Astro turns files there into routes.
 - **A folder per component** - `Hero/Hero.tsx`, even while it's the only file there. Its story, styles, script and data go to the same folder. Import the file itself, there are no `index.ts` files.
-- **Images live next to the component** - Images which a component uses are in its folder, like `Works/images/`, and get imported with `?url`. A missing one fails the build, and a changed one gets a new URL. Only files which need a fixed URL go to `public/`: favicons, the manifest, `robots.txt`, images for social networks, and everything `/cdn-vampires/` uses.
+- **Images live next to the component** - Images which a component uses are in its folder, like `Works/images/`, and get imported with `?url`. A missing one fails the build, and a changed one gets a new URL. Only files which need a fixed URL go to `public/`: favicons, the manifest, `robots.txt`, images for social networks, and the `/cdn-vampires/` page.
 - **One named thing per file** - A file is named after the one thing it holds or the role it plays: `<Component>.tsx`, `<Component>.module.scss`, `<Component>.stories.tsx`, `<Component>.script.ts`, `<Component>.data.ts`. A lone helper, constant, or type doesn't get a file of its own.
 - **No file names which differ only in case** - `works.ts` next to `Works.tsx` breaks the build on macOS, where `./Works` finds `works.ts` first.
 - **Code lives with what it's about** - A helper, constant, or type that only one file uses stays in that file. Code several files share sits at the narrowest scope that holds them.
