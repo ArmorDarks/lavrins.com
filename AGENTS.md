@@ -41,7 +41,7 @@ gh run download <run-id> -n build -D <baseDir>     # Its build, which is what pr
 
 node scripts/parity/visual.ts <baseDir> dist       # Pixels, on both sides of every breakpoint
 node scripts/parity/html.ts <baseDir> dist         # Parsed HTML, including the order of elements and classes
-node scripts/parity/behavior.ts dist               # The email link by mouse, touch and keyboard. Checks a single build
+node scripts/parity/behavior.ts dist               # The email link by mouse, touch, keyboard and in print. Checks a single build
 ```
 
 - Given two builds of Storybook, `visual.ts` compares stories instead of pages. CI keeps its build as the `storybook` artifact.
@@ -68,22 +68,19 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 
 ### Never Do
 
-- Introduce security vulnerabilities (XSS, injection, OWASP top 10)
 - Skip TypeScript types or use `any` without justification
 - Commit `.env` files or secrets
 - Push directly to `master`
 - Edit `public/cdn-vampires/index.html`. It's a self-contained page that is served verbatim, and a test checks its hash
 - Put the plain email address into static HTML, where spam bots collect it
-- Stage or commit instruction files (`AGENTS.md`, `CLAUDE.md`, `.claude/commands/`) unless asked to do so
+- Stage or commit changes of `AGENTS.md` unless asked to do so
 
 ### Prefer
 
-- **Dumb components** - Presentational over smart components
-- **Simple selectors** - Flat SCSS, avoid deep nesting
-- **Proper HTML elements** - `<button>` and `<input>` over divs with handlers
+- **Proper HTML elements** - Elements with a meaning, like `<a>`, `<ul>` or `<section>`, over divs
 - **Early returns** - Use early returns instead of `else if` chains for cleaner control flow
 - **Inline until extraction pays** - A function, constant, component, or file exists because several places need the same behavior and should change together, or because it is substantial enough to read on its own. Code that only looks alike stays separate, because it usually diverges. A unit test or a shorter file alone is no reason to extract
-- **Plain constructs** - Model mutually exclusive modes as one enum or union, not as overlapping booleans. Use a direct expression rather than a generic helper that callers have to unpack
+- **Plain constructs** - Model mutually exclusive modes as one union, not as overlapping booleans. Use a direct expression rather than a generic helper that callers have to unpack
 
 ### Comments
 
@@ -126,27 +123,14 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 
 - **TypeScript everywhere** - Config files and scripts are `.ts` too. Node.js runs them directly by removing types, so they can't use enums or other syntax which needs compiling, and they import files with the extension.
 - **Avoid type casting** - Don't use `as Type` casting unless absolutely necessary. Fix the types properly. Casting should be the last resort. `as const` and `satisfies` are fine.
-- **Avoid unnecessary type aliases** - Don't create type aliases for simple unions. Prefer `MyEnum | null` directly instead of `type MyEnumType = MyEnum | null`.
-- **Exhaustive switch statements** - Use `satisfies never` in the `default` case to catch unhandled values at compile time. Always include a fallback return after the check:
-
-  ```ts
-  switch (type) {
-    case MyEnum.A:
-      return 'a'
-    default:
-      void (type satisfies never) // compile error if new enum value added
-      return 'fallback'
-  }
-  ```
-
+- **Avoid unnecessary type aliases** - Don't create type aliases for simple unions like `string | null`.
 - **`const` arrow functions** - Write `const foo = () => {}`, not `function foo() {}`. Use `function` only where an arrow can't work (own `this`, generators, overloads).
-- **Classes for state** - State with a lifecycle (changing fields, timers, listeners to dispose) is a class, not module-level `let` variables. A small utility around one timer or listener can stay a function. A class is not a namespace for static functions.
 
 ### Naming
 
-- **Booleans** - Prefix boolean values with `is`, `has`, `can`, `should` or similar: `isActive`, not `active`. Props that mirror a native HTML attribute keep its name (`disabled`).
-- **Functions** - Start function names with a verb, so they don't read as values: `formatDate`, not `formattedDate`. Conversions and callback props keep their conventions (`toJSON`, `onClick`).
-- **Enums** - PascalCase keys and values.
+- **Booleans** - Prefix boolean values with `is`, `has`, `can`, `should` or similar: `isActive`, not `active`. Props that mirror a native HTML attribute keep its name.
+- **Functions** - Start function names with a verb, so they don't read as values: `formatDate`, not `formattedDate`.
+- **Errors** - Name the variable `error`, not `err` or `e`. Messages name the condition: `Server has no port`.
 - **Constants** - Fixed module-level values such as settings and lookup tables are `SCREAMING_SNAKE_CASE`. Functions and computed values stay camelCase, although all are declared with `const`.
 
 ### Components
@@ -172,8 +156,7 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 - `role='presentation'`, `aria-hidden`, or `alt=''` on decorative elements
 - `Icon` hides itself from screen readers, so links and buttons with only an icon need an `aria-label`
 - Long transitions only inside of `@media (prefers-reduced-motion: no-preference)`
-- `:focus-visible` for keyboard-only focus outlines
-- Everything that works on hover also has to work on keyboard focus
+- Everything that works on hover also has to work on keyboard focus. Give both the same style with `&:hover, &:focus`, and keep the browser's focus outline
 
 ### Styling
 
@@ -195,32 +178,12 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 
 - Keep selectors simple and flat, avoid deep nesting
 - Use mobile-first media queries (`min-width`, not `max-width`)
-- Use variables or comments for magic numbers (e.g., `$headerHeight` instead of `610px`)
+- Use variables or comments for magic numbers
 - Prefer unitless (relative) `line-height` (e.g. `line-height: 1.5`, not `24px`) so it scales with font size
 - Use `background-color` (not the `background` shorthand) when setting only a solid color
 - Avoid wildcard selector (`> *`) - Use specific class selectors instead for better maintainability and performance
 - Don't add CSS properties without clear purpose (e.g., redundant `overflow: hidden` when `overflow-y: scroll` is present)
-- **Disabled elements**: Prefer `cursor: default` (not `not-allowed`) and the `:disabled` pseudo-class (not a `.disabled` class) for native form elements
-- **Hover on disabled**: Use the `&:hover:not(:disabled)` pattern to prevent hover styles from applying to disabled elements
-- Colocate variations and states with their target class using the `.parent &` pattern whenever possible, including hover, focus, active states and pseudo-elements:
-
-  ```scss
-  // GOOD: all .image styles colocated, including parent state variations
-  .image {
-    opacity: 1;
-
-    .card:hover & {
-      opacity: 0.5;
-    }
-  }
-
-  // BAD: styles scattered in parent
-  .card {
-    &:hover .image {
-      opacity: 0.5;
-    }
-  }
-  ```
+- Keep all styles of an element in its own class, including the ones which depend on a parent: write `.card:hover &` inside of `.image`, not `.image` inside of `.card:hover`
 
 ### Linting
 
@@ -230,18 +193,10 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 - ESLint and Prettier skip everything in `.gitignore`. Stylelint has its own list in `stylelint.config.ts`.
 - ESLint rules which need types don't cover `.astro` files. Type checks do.
 
-### Error Handling
-
-- **Error class names** - scoped to the code that throws, with the `Error` suffix: `SitemapError`, not a generic `HttpError`
-- **Error messages** - name the condition (`Connection timeout`), or, when wrapping a cause, the step that failed (`Loading counter`)
-- **Error variable name** - use `error`, not `err` or `e`
-- **Handle once** - either log an error or propagate it, not both. Logging is handling
-
 ## Testing
 
 - Vitest checks the finished build in `dist/`: which URLs exist and what crawlers and browsers get from them. How pages look is covered by the parity scripts.
 - Test each decision where it is made, once. Do not test that React or Astro rendered a prop, that a library does its own job, or that a constant equals its literal.
-- A mock must be exactly as strict as the API it replaces: if the real call returns `null` or throws on unknown input, so does the mock. A permissive mock hides the bug it was meant to catch.
 
 ## Git & PR Workflow
 
