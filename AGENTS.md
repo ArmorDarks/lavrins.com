@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This file provides guidance to AI coding agents when working with code in this repository.
+What coding agents need to know before they change this repository.
 
 ## Project Overview
 
@@ -29,7 +29,7 @@ npm run test:email       # The email link by mouse, touch, keyboard and in print
 npx vitest run           # All tests, on the existing dist/
 ```
 
-Prefer existing npm scripts from `package.json` instead of running tools directly.
+If a script in `package.json` does the job, use it rather than the tool behind it.
 
 ### Parity Scripts
 
@@ -54,78 +54,78 @@ node scripts/parity/html.ts <baseDir> dist         # Parsed HTML, including the 
 
 ### Always Do
 
-- Read files before modifying them - understand existing code first
+- Before changing a file, read it and understand how it works now
 - Use `zod` for runtime validation of unknown input, including files which other tools generate, like the index of Storybook in `visual.ts`
-- Mark temporary solutions with `@todo` comments explaining why
-- Add a comment explaining the reason for every `preventDefault()` or `stopPropagation()` call
+- Leave a `@todo` next to every workaround which should go away one day, with its reason
+- Wherever you call `preventDefault()` or `stopPropagation()`, say in a comment what makes it necessary
 
 ### When Removing Code
 
-Check if removed functions, constants, styles or files are used elsewhere and clean them up if not. Recursively check if cleaned-up code can also be removed. Files in `public/` are public URLs: something outside of the repository may use them even when nothing inside does.
+Look for other uses of the functions, constants, styles and files which the removed code needed. Delete what nobody uses anymore, then do the same for what you have just deleted. Files in `public/` are public URLs: something outside of the repository may use them even when nothing inside does.
 
 ### When Renaming
 
-Keep one term per concept everywhere: data key, component prop, CSS class. TypeScript does not read `.scss` files, class names in markup, or strings in scripts, so a rename that stops at the type-checked files compiles and then fails at runtime. Grep the raw string across every file type before calling the rename done.
+The same thing has the same name in data, props and CSS classes. Type checks don't notice an old name in `.scss` files, in markup or in strings of scripts, so the project compiles, and the site breaks only when it runs. Search the whole repository for the old name as plain text, in files of all types, before you consider it renamed.
 
 ### Never Do
 
 - Open security holes. The risky places here are `set:html`, inline scripts, secrets in CI, and scripts which read or serve files by a path they were given
-- Skip TypeScript types or use `any` without justification
-- Commit `.env` files or secrets
-- Push directly to `master`
+- Leave something untyped, or typed as `any`, without a good reason
+- Put secrets or `.env` files into commits
+- Push to `master`. All changes go through a PR
 - Edit `public/cdn-vampires/index.html`. It's a self-contained page that is served verbatim, and a test checks its hash
 - Put the plain email address into static HTML, where spam bots collect it
-- Stage or commit changes of `AGENTS.md` unless asked to do so
+- Add changes of `AGENTS.md` to a commit when nobody asked for them
 
 ### Prefer
 
 - **Proper HTML elements** - Elements with a meaning, like `<a>`, `<ul>` or `<section>`, over divs
-- **Early returns** - Use early returns instead of `else if` chains for cleaner control flow
-- **Inline until extraction pays** - A function, constant, component, or file exists because several places need the same behavior and should change together, or because it is substantial enough to read on its own. Code that only looks alike stays separate, because it usually diverges. A unit test or a shorter file alone is no reason to extract
-- **Plain constructs** - Model mutually exclusive modes as one union, not as overlapping booleans. Use a direct expression rather than a generic helper that callers have to unpack
+- **Early returns** - Leave a function as soon as its result is known. It reads easier than a row of `else if`
+- **Extract late** - Make a separate function, constant, component or file when several places have to behave the same and change at the same time, or when the part is big enough to be understood alone. Similar looks aren't a reason, such code tends to go different ways later. Neither is a unit test or the length of a file
+- **Simple code** - If only one of several modes can be on, make them one union instead of several booleans. Write an expression in place rather than call a universal helper whose result still has to be taken apart
 
 ### Comments
 
-- Code is the primary way to express intent — prefer a clearer name or type over a comment, and default to none.
-- A comment earns its place only by telling the reader what the code can't:
+- Most code needs no comments. Before you write one, try to make it unnecessary with a better name or type.
+- Write down only what can't be seen in the code:
 
-  - a non-obvious _why_ or deliberate choice
-  - a gotcha, requirement, or invariant a maintainer could silently break
-  - what a sentinel or magic value means (e.g. `0` = unsupported, `null` = unset)
-  - a `@todo` or `@deprecated`/back-compat marker — and the condition to remove it
+  - why it's done this way, when that's a surprise or a choice between several ways
+  - what a careless change would break without anyone noticing: a trap, a requirement, something which always has to be true
+  - the meaning of a special value, like `0` for "not supported" or `null` for "not set"
+  - `@todo`, `@deprecated` and code kept for compatibility, together with when it can go
 
-  Otherwise drop it — don't restate or narrate mechanics.
+  Leave out comments which only retell the code.
 
-- Prefer JSDoc for comments on elements IDEs can refer to: variables, properties, functions, etc.
-- Indent multiline comments correctly:
+- Use JSDoc for everything that editors show hints for, like variables, properties and functions.
+- Align lines of a long comment like this:
 
   ```ts
   /**
-   * Some example
+   * What it is
    *
-   * @note This is a multiline example
-   *       to show indentation
+   * @note Text which doesn't fit into one line
+   *       continues under its beginning
    */
   ```
 
-- Section dividers are fine in long, multi-section files where grouping aids readability. Style them as markdown headers:
+- A long file with several parts can have dividers, if they help to find the way in it. They look like headers in Markdown:
 
   ```ts
-  // Section
-  // =======
+  // Part
+  // ====
 
-  // Subsection
-  // ----------
+  // Smaller part
+  // ------------
   ```
 
-- Link to an issue or a page in a comment only when it points somewhere useful (a `@todo`'s issue, a fix's rationale), never a bare ID.
-- If a comment you touch contradicts the code, fix or remove it.
+- A link to an issue or a page has to give the reader something, like the discussion behind a fix or the issue of a `@todo`. The number of an issue alone isn't enough.
+- Don't leave a comment which is wrong about the code next to your change. Correct it or delete it.
 
 ### TypeScript
 
 - **TypeScript everywhere** - Config files and scripts are `.ts` too. Node.js runs them directly by removing types, so they can't use enums or other syntax which needs compiling, and they import files with the extension.
-- **Avoid type casting** - Don't use `as Type` casting unless absolutely necessary. Fix the types properly. Casting should be the last resort. `as const` and `satisfies` are fine.
-- **Avoid unnecessary type aliases** - Don't create type aliases for simple unions like `string | null`.
+- **No casting** - `as Type` hides mistakes. Correct the types themselves, and cast only when nothing else works. `as const` and `satisfies` are fine.
+- **No aliases for short unions** - Write `string | null` where it's needed instead of giving it a name.
 - **Handle every member of a closed union** - A `switch` over a union of strings ends with `satisfies never`, so adding a member fails type checks until it's handled. The page still has to render something, so return a fallback too:
 
   ```ts
@@ -140,13 +140,13 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
   }
   ```
 
-- **`const` arrow functions** - Write `const foo = () => {}`, not `function foo() {}`. Use `function` only where an arrow can't work (own `this`, generators, overloads).
+- **Arrow functions** - Functions are constants: `const foo = () => {}`. The `function` keyword is only for what arrows can't do: generators, overloads and an own `this`.
 
 ### Naming
 
-- **Booleans** - Prefix boolean values with `is`, `has`, `can`, `should` or similar: `isActive`, not `active`. Props that mirror a native HTML attribute keep its name.
-- **Functions** - Start function names with a verb, so they don't read as values: `formatDate`, not `formattedDate`. Names with a well-known form of their own are fine, like `WorkCard` for a component, `onClick` for a callback or `toJSON`.
-- **Constants** - Fixed module-level values such as settings and lookup tables are `SCREAMING_SNAKE_CASE`. Functions and computed values stay camelCase, although all are declared with `const`.
+- **Booleans** - The name is a question with the answer yes or no: `isActive` rather than `active`, or one with `has`, `can` or `should`. Props which stand for a native HTML attribute are called like the attribute.
+- **Functions** - The name begins with a verb: `formatDate`, because `formattedDate` looks like a value. Names with a well-known form of their own are fine, like `WorkCard` for a component, `onClick` for a callback or `toJSON`.
+- **Constants** - Settings, lookup tables and other values which are written into the module and never change are `SCREAMING_SNAKE_CASE`. Functions and values which code computes are camelCase, even though `const` declares them too.
 
 ### Error Handling
 
@@ -163,7 +163,7 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 - **Compose in React, not in Astro** - Children passed from an `.astro` file to a React component get wrapped into an extra `<astro-static-slot>` element, which breaks layout. Make a component for the whole block instead, like `Works`.
 - **Spaces between inline elements** - JSX drops line breaks between elements. Where the space is visible, add it explicitly with `{' '}`.
 - **Wrap `<img>` into `<picture>`** - Otherwise React adds a preload link for every image.
-- **Do not leak external details into component properties** - Components should not know _why_ they're in a certain state, only _that_ they are. Prefer generic prop names (`isLarge`) over names of the place that uses the component (`isInFooter`). This improves reusability and reduces coupling.
+- **Props describe the component, not its surroundings** - A component knows its state, but not the reason for it. Call a prop `isLarge` rather than after the place which needs it, like `isInFooter`. Then other places can use it too.
 
 ### Stories
 
@@ -175,7 +175,7 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 
 ### Accessibility
 
-- `role='presentation'`, `aria-hidden`, or `alt=''` on decorative elements
+- Hide decoration from screen readers with `aria-hidden`, `role='presentation'` or an empty `alt`
 - `Icon` hides itself from screen readers, so links and buttons with only an icon need an `aria-label`
 - Long transitions only inside of `@media (prefers-reduced-motion: no-preference)`
 - Everything interactive that reacts to hover also has to react to keyboard focus. Give both the same style with `&:hover, &:focus`, and keep the browser's focus outline. If an outline ever has to be custom, use `:focus-visible`
@@ -200,13 +200,13 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 
 ### SCSS Guidelines
 
-- Keep selectors simple and flat, avoid deep nesting
-- Use mobile-first media queries (`min-width`, not `max-width`)
-- Use variables or comments for magic numbers
-- Prefer unitless (relative) `line-height` (e.g. `line-height: 1.5`, not `24px`) so it scales with font size
-- Use `background-color` (not the `background` shorthand) when setting only a solid color
-- Avoid wildcard selector (`> *`) - Use specific class selectors instead for better maintainability and performance
-- Don't add CSS properties without clear purpose (e.g., redundant `overflow: hidden` when `overflow-y: scroll` is present)
+- Selectors are short, with as little nesting as possible
+- Styles outside of media queries are for phones, and queries with `min-width` add to them. Don't use `max-width`
+- A number whose origin isn't obvious gets a variable or a comment
+- Write `line-height` without a unit, like `1.5` instead of `24px`, so that it follows the size of the text
+- For a plain color, set `background-color` rather than all of `background`
+- Don't select children with `> *`. Give them classes, which are faster and easier to maintain
+- Every property has to do something. For example, `overflow: hidden` isn't needed next to `overflow-y: scroll`
 - Keep all styles of an element in its own class, including the ones which depend on a parent: write `.card:hover &` inside of `.image`, not `.image` inside of `.card:hover`
 
 ### Linting
@@ -221,7 +221,7 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 
 - Vitest checks the finished build in `dist/`: which URLs exist and what crawlers and browsers get from them. How pages look is covered by the parity scripts.
 - Tests find pages in the build and check each of them, so a new page needs no edit of tests. Don't repeat texts of the site in them: an edit of a text must not fail a test.
-- Test each decision where it is made, once. Do not test that React or Astro rendered a prop, that a library does its own job, or that a constant equals its literal.
+- One decision needs one test, for the code which makes it. Don't test that React or Astro renders a prop, that a library works, or that a constant has its value.
 - When a component changes, check stories of the components which contain it too, not only its own.
 - There are no mocks today, because tests read the real build. If one is ever needed, it has to reject everything the real thing rejects, or tests will pass on code which fails on the site.
 
@@ -233,13 +233,12 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 
 ### Commits
 
-[Semantic Commit Messages](https://gist.github.com/joshbuchea/6f47e86d2510bce28f8e7f42ae84c716) with scope: `feat(sitemap): add modification date`
+Follow [Semantic Commit Messages](https://gist.github.com/joshbuchea/6f47e86d2510bce28f8e7f42ae84c716), always with a scope: `feat(sitemap): add modification date`
 
-- Organize changes into relevant standalone commits
-- Prefer readable, understandable commit history for reviewers
-- Evaluate whether smaller or larger commits make sense for the change
-- Don't amend commits that were already pushed. Amending unpushed commits or when the user explicitly asks is fine
-- In the description, focus on **what** changed and **why**. Don't list changed files, reviewers can see them in the diff
+- Each commit is one complete change, which makes sense without the others
+- Reviewers read commits one after another. Split or join them, whatever makes the change easier to follow
+- Amend only commits which aren't pushed yet, unless the user asks for more
+- The description tells **what** is different now and **why**. Don't list changed files, reviewers can see them in the diff
 - To get new commits of the target branch, rebase instead of merging it into yours
 
 ### PR Title
@@ -255,17 +254,17 @@ The same format as of commits, always with a scope: `feat(sitemap): add modifica
 
 ### PR Best Practices
 
-- Keep PRs small and focused
-- Don't mix features with refactoring
-- Update the PR title and description when pushing changes that affect scope. Re-read the current description before editing, to not override edits there unintentionally
-- **PR descriptions** are a high-level summary and self-contained—reviewers shouldn't need to research external docs:
+- A PR is about one thing, and as small as that allows
+- Refactoring gets a PR of its own, apart from features
+- After a push which changes what the PR does, correct its title and description. Somebody may have edited the description meanwhile, so load it first and keep those edits
+- **The description** is short but complete, so that nobody has to look for the rest in other documents:
 
-  - **What changed**: Summarize the impact on the site, not code mechanics
-  - **Why**: The goal driving the change
-  - **Technical details**: Include only when design decisions aren't obvious from the diff, or there are tricky edge cases
+  - **What changed**: What is different on the site, rather than in the code
+  - **Why**: What the change is for
+  - **Technical details**: Only tricky cases, and decisions which the diff doesn't explain
   - **Intentional differences**: Everything that the parity scripts report. A difference that isn't listed is a regression
-  - **Testing**: How changes were validated, and what could not be
-  - **Scope boundaries**: What's intentionally out of scope or deferred
+  - **Testing**: What was checked and how, and what couldn't be
+  - **Scope boundaries**: What the PR leaves out on purpose, or for later
   - **Review focus**: What needs a careful look, if anything
   - **Context links**: Related issues and pages, with the key points repeated in the description
   - **Visuals**: Screenshots for visible changes
@@ -308,14 +307,14 @@ Each part of the project gets only the globals which exist where it runs. `tscon
 
 ### Where Code Lives
 
-- **Group by purpose** - A folder holds one feature or concept, and files belonging to one component sit next to it rather than in folders sorted by kind.
+- **Folders follow meaning** - Everything about one part of the site is in one folder, and a component has its files beside it. There are no folders for all styles or all scripts.
 - **Parts of a page live in its view** - A component starts in `src/views/<page>/`. It belongs to `src/components/` when it's used in several places, even on the same page, or when it's a general building block that knows nothing about the page, like `Icon`. Views are separate from `src/pages/`, because Astro turns files there into routes.
 - **Dependencies point down** - Pages use layouts and views, those use components, and all of them use data and styles. Nothing imports from a level above, and imports never form a cycle. A story is an exception: it can take data from the parent of its component.
 - **A folder per component** - `Hero/Hero.tsx`, even while it's the only file there. Its story, styles, script and data go to the same folder. Import the file itself, there are no `index.ts` files.
 - **Images live next to the component** - Images which a component uses are in its folder, like `Works/images/`, and get imported with `?url`. A missing one fails the build, and a changed one gets a new URL. SVG files which need styles of the page, like icons, get imported with `?react` instead. It puts the SVG into the HTML of the page and creates no separate file. Only files which need a fixed URL go to `public/`: favicons, the manifest, `robots.txt`, images for social networks, and the `/cdn-vampires/` page.
-- **One named thing per file** - A file is named after the one thing it holds or the role it plays: `<Component>.tsx`, `<Component>.module.scss`, `<Component>.stories.tsx`, `<Component>.script.ts`, `<Component>.data.ts`. A lone helper, constant, or type doesn't get a file of its own.
+- **The name of a file tells what's in it** - That's one component, or its styles, stories, script or data: `<Component>.tsx`, `<Component>.module.scss`, `<Component>.stories.tsx`, `<Component>.script.ts`, `<Component>.data.ts`. Don't make a file for a single helper, constant or type.
 - **No file names which differ only in case** - `works.ts` next to `Works.tsx` breaks the build on macOS, where `./Works` finds `works.ts` first.
-- **Code lives with what it's about** - A helper, constant, or type that only one file uses stays in that file. Code several files share sits at the narrowest scope that holds them.
+- **Shared code moves up only as far as needed** - What a single file uses is written in that file. What several files use goes to the closest place which all of them have in common.
 
 ### Keeping Documentation Up to Date
 
