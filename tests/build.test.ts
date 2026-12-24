@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { type DefaultTreeAdapterTypes, parse } from 'parse5'
 import { describe, expect, it } from 'vitest'
 
-import { WORKS } from '../src/data/works'
+import { WORKS } from '../src/data/works.ts'
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url))
 
