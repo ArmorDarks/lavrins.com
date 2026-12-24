@@ -1,0 +1,29 @@
+@use '../../../styles/tokens' as *;
+
+.root {
+  margin-bottom: 0;
+
+  // Cancels the padding of the first item in every line. In print, links show their addresses, so items take several
+  // lines, and margins between items would indent all lines except the first
+  margin-left: $space * -0.5;
+  padding-left: 0;
+  list-style: none;
+
+  font-size: 1.5em;
+  line-height: get-line-height($fontSize * 1.5, $baseLines: 1);
+}
+
+.item {
+  display: inline-block;
+  margin-right: 0.36em;
+  padding-left: $space * 0.5;
+}
+
+.link {
+  opacity: 0.3;
+
+  &:hover,
+  &:focus {
+    opacity: 1;
+  }
+}

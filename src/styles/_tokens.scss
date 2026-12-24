@@ -1,0 +1,44 @@
+// Values which have to stay the same everywhere. Use with `@use '<path>/styles/tokens' as *`
+@use 'sass:math';
+
+// Colors
+// ======
+
+$primaryColor: #27fe56;
+$textColor: #cdcfd3;
+$strongTextColor: #fff;
+
+/// Same as `SITE.themeColor`
+$backgroundColor: #141616;
+
+// Text size and spacing
+// =====================
+
+/// Size of the base text
+$fontSize: 18px;
+
+/// Comfortable for reading. Text of any size can use it
+$lineHeight: 1.7;
+
+/// Height of a line of the base text. Spacing is a multiple of it
+$space: $fontSize * $lineHeight;
+
+/// Unitless `line-height` with which a line of larger text is as tall as several lines of the base text
+@function get-line-height($fontSize, $baseLines) {
+  @return math.div($space * $baseLines, $fontSize);
+}
+
+// Breakpoints
+// ===========
+
+$tablet: 720px;
+$tabletLandscape: 960px;
+
+// Text
+// ====
+
+/// Accented text. It's the only text which keeps its color in print
+@mixin primary-text {
+  // stylelint-disable-next-line declaration-no-important -- `global.scss` makes text black in print with `!important`
+  color: $primaryColor !important;
+}

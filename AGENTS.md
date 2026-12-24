@@ -162,8 +162,8 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 
 - Stories of a component are in `<Component>.stories.tsx` next to it. Don't set `title`, it comes from the file name.
 - Use the CSF 4 format, `preview.meta()` and `meta.story()`, like in `Icon.stories.tsx`. Storybook is going to remove the older formats.
-- Give a component in its stories what the page gives it on the site: call its script at the top of the file, like in `Email.stories.tsx`, and add the parents its styles need with a decorator, like `Main` in `Works.stories.tsx`.
-- `.storybook/` repeats what the site gets from `src/layouts/Base.astro`: the stylesheet, the `t-base` class and the web font. Change them together.
+- Give a component in its stories what the page gives it on the site: call its script at the top of the file, like in `Email.stories.tsx`, and add what it takes from its parents with a decorator, like the centered text in `Button.stories.tsx`.
+- `.storybook/` repeats what the site gets from `src/layouts/Base.astro`: the global stylesheet and the web font. Change them together.
 - Storybook doesn't read `astro.config.ts`, so Vite settings from there don't apply to stories. `.astro` components can't have stories.
 
 ### Accessibility
@@ -177,7 +177,17 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 
 - Styles of a component belong to its own SCSS module, `<Component>.module.scss`, next to the component. The module has everything the component needs, so that it can be read and changed without looking elsewhere.
 - Repeating a few declarations in several modules is fine. Extract only what is important and has to stay the same everywhere, like brand colors, breakpoints or the spacing unit, not everything that happens to look alike.
-- `src/styles/style.scss` is temporary. It's the compiled stylesheet of the previous version of the site, and it's going to be split into modules. Don't add to it or clean it up in passing. Until the split, components use its global classes.
+- `src/styles/` has only what the whole site shares: `global.scss` with styles of elements and of the page itself, and `_tokens.scss` with constants for modules. Classes belong to modules.
+- Lines of larger text take whole lines of the base text. Get their `line-height` from `get-line-height()` in `_tokens.scss` instead of writing a number.
+- **`.root` is the class of the top element** of a component, whatever the element is, like `<a>` of `Button`. Elements inside are named by their role, and variants are separate classes which `clsx` adds to `.root`. A top element without styles of its own gets no `.root`, like in `Hero`, and neither does one which only a variant styles, like in `Email`.
+- **Order of modules isn't guaranteed**, and neither is their order with `global.scss`, so nothing can rely on it:
+
+  - A variant is a property of the component. Its class is in the component's own module, after the class it overrides, like `variant` of `Button`.
+  - `className` which a parent passes can only add what the component doesn't set, like a margin. To override something, add a variant.
+  - No selector in `global.scss` is exactly as strong as a single class.
+
+- `global.scss` prints all text in black with `!important`. Text which has to keep its color in print needs the `primary-text` mixin. Modules don't need `!important` for anything else.
+- Tablet styles are for `screen`, so that the printed page keeps the narrow layout.
 
 ### SCSS Guidelines
 
@@ -279,7 +289,7 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 | `src/layouts/`    | The document shell shared by pages, and its head tags in `Seo`              |
 | `src/views/`      | Parts of a page, in a folder per page, like `main/`                         |
 | `src/components/` | Components used in several places, and general building blocks              |
-| `src/styles/`     | Global styles                                                               |
+| `src/styles/`     | Global styles, and constants for modules of components                      |
 | `src/data/`       | Typed content used in several places: site details, social links, contacts  |
 | `.storybook/`     | Storybook settings                                                          |
 | `public/`         | Files served as is. Their paths are public URLs, so moving one breaks links |

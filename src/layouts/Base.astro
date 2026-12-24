@@ -1,7 +1,8 @@
 ---
-import '../styles/style.scss'
+import '../styles/global.scss'
 import Seo from './Seo.astro'
 import { SITE } from '../data/site'
+import styles from './Base.module.scss'
 
 interface Props {
   title: string
@@ -15,7 +16,7 @@ const { title, description, path, class: className } = Astro.props
 
 <!doctype html>
 <html
-  class:list={['t-base', 'no-js', className]}
+  class:list={['no-js', className]}
   lang="en-US"
   vocab="https://schema.org/"
 >
@@ -42,9 +43,9 @@ const { title, description, path, class: className } = Astro.props
 
     <Seo title={title} description={description} path={path} />
   </head>
-  <body class="o-panel">
+  <body class={styles.body}>
     <slot name="header" />
-    <main id="main" class="Main" role="main">
+    <main id="main" role="main">
       <article>
         <slot />
       </article>

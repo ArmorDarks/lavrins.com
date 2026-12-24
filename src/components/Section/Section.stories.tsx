@@ -23,5 +23,5 @@ export const FullHeight = meta.story({
 })
 
 export const FullWidthContent = meta.story({
-  args: { contentClassName: 'h-1/1', children: 'Content' },
+  args: { isContentStretched: true, children: 'Content' },
 })

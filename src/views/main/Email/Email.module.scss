@@ -1,0 +1,27 @@
+@use '../../../styles/tokens' as *;
+
+/// Text which confuses spam bots
+.salt {
+  display: none;
+}
+
+.isLarge {
+  font-size: 2em;
+  line-height: get-line-height($fontSize * 2, $baseLines: 2);
+  text-decoration: none;
+
+  @media screen and (min-width: $tablet) {
+    font-size: 48px;
+    line-height: get-line-height(48px, $baseLines: 2);
+    letter-spacing: 0.25em;
+  }
+
+  @media screen and (min-width: $tabletLandscape) {
+    font-size: 64px;
+    line-height: get-line-height(64px, $baseLines: 3);
+  }
+}
+
+.accent {
+  @include primary-text;
+}

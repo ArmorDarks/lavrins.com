@@ -31,7 +31,7 @@ const normalizeAttribute = ({ name, value }: Token.Attribute) => {
 
   return value
     .replace(
-      /^\/assets\/styles\/style\.min\.[0-9a-f]{16}\.css$|^\/_astro\/Base\.[\w-]{8}\.css$/,
+      /^\/assets\/styles\/style\.min\.[0-9a-f]{16}\.css$|^\/_astro\/\w+\.[\w-]{8}\.css$/,
       '[stylesheet]',
     )
     .replace(/^(\/[^?]+)\?[0-9a-f]{16}$/, '$1')

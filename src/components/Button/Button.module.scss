@@ -1,0 +1,38 @@
+@use '../../styles/tokens' as *;
+
+.root {
+  display: inline-block;
+  padding: 1em 1.5em;
+  vertical-align: middle;
+
+  font-weight: 200;
+  text-decoration: none;
+
+  border: 1px solid rgba($primaryColor, 0.25);
+
+  transition: all 0.3s ease-out;
+
+  &:hover {
+    border-color: rgba($primaryColor, 0.125);
+  }
+}
+
+// Variants
+// ========
+// After `.root`, because they override it
+
+.largeText {
+  font-size: 1.5em;
+  line-height: get-line-height($fontSize * 1.5, $baseLines: 1);
+}
+
+.headline {
+  font-size: 1.25em;
+  font-weight: 100;
+  line-height: get-line-height($fontSize * 1.25, $baseLines: 1);
+
+  @media screen and (min-width: $tablet) {
+    font-size: 36px;
+    line-height: get-line-height(36px, $baseLines: 2);
+  }
+}

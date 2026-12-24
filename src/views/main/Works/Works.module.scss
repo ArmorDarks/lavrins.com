@@ -1,0 +1,11 @@
+@use '../../../styles/tokens' as *;
+
+.card + .card {
+  margin-top: $space;
+}
+
+.action {
+  margin-top: $space * 4;
+  margin-bottom: 0;
+  text-align: center;
+}

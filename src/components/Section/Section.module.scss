@@ -1,0 +1,32 @@
+@use '../../styles/tokens' as *;
+
+.root {
+  display: flex;
+  align-items: center;
+  padding: $space * 0.5;
+
+  @media screen and (min-width: $tablet) {
+    padding: $space;
+  }
+}
+
+// After `.root`, to override its padding on every width
+
+.hasLargePaddingTop {
+  padding-top: $space * 3;
+}
+
+.hasLargePaddingBottom {
+  padding-bottom: $space * 3;
+}
+
+.content {
+  min-width: 250px;
+  max-width: 1200px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.isContentStretched {
+  width: 100%;
+}

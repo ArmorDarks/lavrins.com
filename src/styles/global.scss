@@ -1,0 +1,179 @@
+// Styles of elements, the same on every page.
+//
+// Order of this file and modules of components isn't guaranteed, so no selector here can be exactly as strong as a single
+// class. Weaker ones, like `a`, lose to components. Stronger ones, like `a:hover`, win over them.
+@use 'tokens' as *;
+
+// Reset
+// =====
+
+*,
+::before,
+::after {
+  box-sizing: inherit;
+  border-style: solid;
+  border-width: 0;
+}
+
+* {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+::before,
+::after {
+  text-decoration: inherit;
+  vertical-align: inherit;
+}
+
+body,
+h1,
+p,
+ul {
+  margin: 0;
+}
+
+// Page
+// ====
+
+html {
+  box-sizing: border-box;
+  height: 100%;
+  overflow-y: scroll;
+
+  color: $textColor;
+  background-color: $backgroundColor;
+
+  font-family: Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: $fontSize;
+  font-weight: 300;
+  line-height: $space;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  // Mobile browsers enlarge text in landscape without it. Safari and Firefox have only the prefixed versions
+  -webkit-text-size-adjust: 100%;
+  -moz-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+::selection {
+  color: $strongTextColor;
+  background-color: $primaryColor;
+}
+
+// Elements
+// ========
+
+h1,
+p,
+ul {
+  margin-bottom: $space;
+}
+
+h1,
+a {
+  color: $strongTextColor;
+}
+
+h1 {
+  font-size: 48px;
+  font-weight: inherit;
+  line-height: get-line-height(48px, $baseLines: 2);
+}
+
+ul {
+  padding-left: $space * 2;
+}
+
+a {
+  text-decoration: underline;
+  transition: all 1.5s cubic-bezier(0.245, 0.835, 0.675, 0.38);
+
+  &:hover,
+  &:focus {
+    color: #52fe78;
+    text-decoration: none;
+  }
+}
+
+img {
+  max-width: 100%;
+
+  // Tells text of an image which failed to load from the rest
+  font-style: italic;
+}
+
+// Scrollbar
+// =========
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba($textColor, 0.6) transparent;
+
+  // Browsers without the standard properties, like Safari
+  &::-webkit-scrollbar {
+    width: 0.35rem;
+    height: 0.35rem;
+  }
+
+  &::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba($textColor, 0.6);
+    border-radius: 3px;
+
+    &:hover {
+      background-color: rgba($textColor, 0.7);
+    }
+
+    &:active {
+      background-color: rgba($textColor, 0.8);
+    }
+
+    &:vertical {
+      min-height: 1.5rem;
+    }
+
+    &:horizontal {
+      min-width: 1.5rem;
+    }
+  }
+}
+
+// Print
+// =====
+
+@media print {
+  // Black text on white paper, whatever classes of components set. Only accents keep their color, see `primary-text`
+  *,
+  ::before,
+  ::after {
+    // stylelint-disable declaration-no-important -- Classes of components are stronger than these selectors
+    color: #000 !important;
+    background: none !important;
+    box-shadow: none !important;
+    // stylelint-enable declaration-no-important
+  }
+
+  // `:visited` is stronger than a class, so visited links are underlined even when a component removes the underline
+  a,
+  a:visited {
+    text-decoration: underline;
+  }
+
+  a[href]::after {
+    content: ' (' attr(href) ')';
+  }
+
+  img {
+    break-inside: avoid;
+  }
+
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+}
