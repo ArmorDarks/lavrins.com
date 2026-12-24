@@ -258,6 +258,7 @@ Keep one term per concept everywhere: data key, component prop, CSS class, analy
 | `src/components/` | React components, plus `Seo` and `Analytics`                                     |
 | `src/scripts/`    | Code that runs in the browser                                                    |
 | `src/styles/`     | Global styles                                                                    |
+| `src/utils/`      | Helpers without knowledge of the site, a file per subject                        |
 | `src/data/`       | Typed content: site details, social links, works, icons                          |
 | `public/`         | Files served as is. Their paths are public URLs, so moving one breaks links      |
 | `scripts/parity/` | Scripts comparing two builds                                                     |
@@ -273,7 +274,8 @@ Keep one term per concept everywhere: data key, component prop, CSS class, analy
 
 - **Keep Astro's default `compressHTML: 'jsx'`.** With `true`, in `.astro` files whitespace in the source becomes whitespace between inline elements, so merely reformatting a file moves pixels.
 - **Keep `sass-embedded` on 1.x** while Vite's peer dependency requires it. 2.x fails to install.
-- **`astro.config.mjs` registers React without its browser part**, to keep the React runtime out of the build. A `client:*` directive would silently render a broken component, and a test catches it.
+- **`astro.config.ts` registers React without its browser part**, to keep the React runtime out of the build. A `client:*` directive would silently render a broken component, and a test catches it.
+- **The dev server serves `/cdn-vampires/` only as `/cdn-vampires/index.html`** and answers 404 without the file name. The build and `npm run preview` are fine.
 - **`/sitemap.xml` is an endpoint**, because `@astrojs/sitemap` writes `sitemap-index.xml` instead, and the URL must not change.
 - **Type checks need `--runExternalCode`**, because TypeScript reads `.astro` files through a content mapper from `node_modules`. It's set up in `contentMappers` of `tsconfig.json`.
 - **`public/.htaccess` never reaches the server**: the CI artifact skips hidden files. Changing it changes nothing in production.

@@ -10,6 +10,7 @@ Requires the Node.js version from [`.nvmrc`](.nvmrc).
 
 ```bash
 git clone https://github.com/ArmorDarks/lavrins.com.git
+cd lavrins.com
 npm ci
 npm run dev
 ```
