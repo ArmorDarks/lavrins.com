@@ -15,10 +15,13 @@ beforeAll(async () => {
   fs.writeFileSync(`${temp}/secret.txt`, 'Secret')
   fs.symlinkSync(`${temp}/secret.txt`, `${temp}/build/symlink-to-secret.txt`)
   site = await serve(`${temp}/build`)
+
+  return () => {
+    site.server.close()
+  }
 })
 
 afterAll(() => {
-  site.server.close()
   fs.rmSync(temp, { recursive: true })
 })
 
