@@ -81,7 +81,7 @@ const PAGES = [
     description: '404 — page not found',
     headings: ['404'],
     mainText:
-      '404 404 404 I tried hard, but did not find that page Maybe go to the main?',
+      '404 I tried hard, but did not find that page Maybe go to the main?',
     links: ['/'],
     images: [],
     scripts: [],
@@ -111,13 +111,17 @@ const listElements = (node: DefaultTreeAdapterTypes.ParentNode): Element[] =>
 const getAttribute = (element: Element, name: string) =>
   element.attrs.find((attribute) => attribute.name === name)?.value
 
-/** Text with a space between blocks, which are the only elements with line breaks around them */
+/** Text for screen readers, with a space between blocks, which are the only elements with line breaks around them */
 const getText = (node: DefaultTreeAdapterTypes.ParentNode): string =>
   node.childNodes
     .map((child) => {
       if ('value' in child) return child.value
 
-      if (!('tagName' in child)) return ''
+      if (
+        !('tagName' in child) ||
+        getAttribute(child, 'aria-hidden') === 'true'
+      )
+        return ''
 
       return ['span', 'a'].includes(child.tagName)
         ? getText(child)

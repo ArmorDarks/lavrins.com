@@ -9,10 +9,11 @@ export const NotFound = () => (
         <span className={styles.accent}>4</span>0
         <span className={styles.accent}>4</span>
       </h1>
-      <div>
+      {/* Decorative repetitions, which screen readers would announce again */}
+      <div aria-hidden="true">
         4<span className={styles.accent}>0</span>4
       </div>
-      <div>
+      <div aria-hidden="true">
         <span className={styles.accent}>4</span>0
         <span className={styles.accent}>4</span>
       </div>
