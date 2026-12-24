@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { joinClassNames } from '../utils/classNames'
 
 interface SectionProps {
   as?: 'section' | 'header' | 'footer' | 'div'
@@ -11,11 +12,11 @@ interface SectionProps {
 export const Section = ({
   as: Tag = 'section',
   minHeight,
-  className = '',
-  contentClassName = '',
+  className,
+  contentClassName,
   children,
 }: SectionProps) => (
-  <Tag className={`Wrapper ${className}`} style={{ minHeight }}>
-    <div className={`Wrapper__content ${contentClassName}`}>{children}</div>
+  <Tag className={joinClassNames('Wrapper', className)} style={{ minHeight }}>
+    <div className={joinClassNames('Wrapper__content', contentClassName)}>{children}</div>
   </Tag>
 )
