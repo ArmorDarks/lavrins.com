@@ -138,12 +138,16 @@ describe('build output', () => {
   })
 
   it('does not publish archived works', () => {
-    const archived = readdirSync(ARCHIVED_WORKS)
+    const archived = readdirSync(ARCHIVED_WORKS, {
+      recursive: true,
+      encoding: 'utf8',
+    }).filter((path) => /\.(avif|gif|jpe?g|png|svg|webp)$/i.test(path))
     const published = new Set(listFiles().map((path) => hashFile(DIST + path)))
 
+    expect(archived).not.toEqual([])
     // By content, because a published file could have any name
     expect(
-      archived.filter((name) => published.has(hashFile(ARCHIVED_WORKS + name))),
+      archived.filter((path) => published.has(hashFile(ARCHIVED_WORKS + path))),
     ).toEqual([])
   })
 
