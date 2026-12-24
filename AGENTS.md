@@ -4,7 +4,7 @@ What coding agents need to know before they change this repository.
 
 ## Project Overview
 
-Source of https://lavrins.com, a personal website. It's a static site built with Astro, React, TypeScript and Sass: a main page, a 404 page and one standalone page. There is no backend. React only renders HTML at build time and never reaches the browser. The site doesn't use MobX or any other state library, because it has no state.
+Source of https://lavrins.com, a personal website. It's a static site built with Astro, React, TypeScript and Sass: a main page, a 404 page and one standalone page. There is no backend. React only renders HTML at build time and never reaches the browser. The site doesn't use a state library, because it has no state.
 
 - **This repository is public.** Never put private or work-related information into code, docs, commits or PR text.
 - **Merging to `master` deploys to production.** There is no staging, so everything has to be verified before the merge.
