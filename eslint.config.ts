@@ -29,8 +29,9 @@ export default defineConfig(
     },
   },
   {
-    // Rules which need types. Scripts of `.astro` files are separate virtual files, which TypeScript doesn't know
-    files: ['**/*.{ts,tsx}'],
+    // Rules which need types. They also fail on files which no `tsconfig.*.json` includes, so keep all extensions here.
+    // Scripts of `.astro` files are separate virtual files, which TypeScript doesn't know
+    files: ['**/*.{ts,tsx,mts,cts}'],
     ignores: ['**/*.astro/**'],
     languageOptions: { parserOptions: { projectService: true } },
     rules: {
@@ -81,7 +82,8 @@ export default defineConfig(
       'import-x/export': 'error',
       'import-x/first': 'error',
       'import-x/newline-after-import': 'error',
-      'import-x/no-cycle': 'error',
+      // Following imports into `node_modules` takes most of the linting time
+      'import-x/no-cycle': ['error', { ignoreExternal: true }],
       'import-x/no-duplicates': 'error',
       'import-x/no-extraneous-dependencies': 'error',
       'import-x/no-mutable-exports': 'error',
@@ -103,7 +105,9 @@ export default defineConfig(
   // =====
 
   {
-    files: ['**/*.tsx'],
+    // Hooks can also be in `.ts` files
+    files: ['**/*.{ts,tsx}'],
+    ignores: ['**/*.astro/**'],
     extends: [
       reactPlugin.configs['recommended-type-checked'],
       a11yPlugin.configs.recommended,
@@ -116,13 +120,11 @@ export default defineConfig(
   // Astro
   // =====
 
-  astroPlugin.configs['flat/base'],
+  astroPlugin.configs['flat/recommended'],
   {
+    // Without `files`, these accessibility rules would also repeat every error in `.tsx` files
     files: ['**/*.astro'],
-    extends: [
-      astroPlugin.configs['flat/recommended'],
-      astroPlugin.configs['flat/jsx-a11y-recommended'],
-    ],
+    extends: [astroPlugin.configs['flat/jsx-a11y-recommended']],
     rules: {
       // Type checks cover it, and ESLint doesn't know types which are global in Astro
       'no-undef': 'off',
@@ -133,7 +135,7 @@ export default defineConfig(
   // =========
 
   storybookPlugin.configs['flat/recommended'],
-  storybookPlugin.configs['flat/csf'],
+  storybookPlugin.configs['flat/csf-strict'],
 
   // Has to be last, because it turns off rules which conflict with Prettier
   prettierConfig,
