@@ -5,12 +5,7 @@ const CAMEL_CASE = '^[a-z][a-zA-Z0-9]*$'
 export default {
   extends: ['stylelint-config-standard-scss', 'stylelint-prettier/recommended'],
 
-  ignoreFiles: [
-    'dist/**',
-    'storybook-static/**',
-    // @todo Remove once it's split into SCSS modules. It's compiled CSS, not source code
-    'src/styles/style.scss',
-  ],
+  ignoreFiles: ['dist/**', 'storybook-static/**'],
   // Fails on disable comments which no longer suppress anything or don't explain why
   reportNeedlessDisables: true,
   reportDescriptionlessDisables: true,
