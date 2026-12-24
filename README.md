@@ -37,7 +37,7 @@ A wrong path of the image fails only the build, so don't skip `npm test`.
 
 For example, for [`Button`](src/components/Button):
 
-1. Add its name to `variant` in `Button.tsx`, and its class to `clsx` there.
+1. Add its name to `variant` in `ButtonProps`, and its name and class to `cva` in the same file, `Button.tsx`.
 2. Add the class to `Button.module.scss`, after `.root`. If it sets a color, set it in `&:hover, &:focus` too.
 3. Add a story to `Button.stories.tsx`.
 

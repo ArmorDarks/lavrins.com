@@ -1,7 +1,17 @@
 import type { ComponentProps } from 'react'
-import { clsx } from 'clsx'
+import { cva } from 'class-variance-authority'
 
 import styles from './Button.module.scss'
+
+const getClassName = cva(styles.root, {
+  variants: {
+    variant: {
+      default: null,
+      largeText: styles.largeText,
+      headline: styles.headline,
+    },
+  },
+})
 
 interface ButtonProps extends ComponentProps<'a'> {
   /** `headline` has thin text, which grows to the size of a heading from the tablet width */
@@ -14,15 +24,7 @@ export const Button = ({
   children,
   ...props
 }: ButtonProps) => (
-  <a
-    className={clsx(
-      styles.root,
-      variant === 'largeText' && styles.largeText,
-      variant === 'headline' && styles.headline,
-      className,
-    )}
-    {...props}
-  >
+  <a className={getClassName({ variant, className })} {...props}>
     {children}
   </a>
 )
