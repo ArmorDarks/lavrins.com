@@ -283,18 +283,18 @@ Keep one term per concept everywhere: data key, component prop, CSS class. TypeS
 
 ### Key Directories
 
-| Directory         | Purpose                                                                     |
-| ----------------- | --------------------------------------------------------------------------- |
-| `src/pages/`      | Routes, including the `/sitemap.xml` endpoint                               |
-| `src/layouts/`    | The document shell shared by pages, and its head tags in `Seo`              |
-| `src/views/`      | Parts of a page, in a folder per page, like `main/`                         |
-| `src/components/` | Components used in several places, and general building blocks              |
-| `src/styles/`     | Global styles, and constants for modules of components                      |
-| `src/data/`       | Typed content used in several places: site details, social links, contacts  |
-| `.storybook/`     | Storybook settings                                                          |
-| `public/`         | Files served as is. Their paths are public URLs, so moving one breaks links |
-| `scripts/parity/` | Scripts comparing two builds                                                |
-| `tests/`          | Tests of the build                                                          |
+| Directory         | Purpose                                                                    |
+| ----------------- | -------------------------------------------------------------------------- |
+| `src/pages/`      | Routes, including the `/sitemap.xml` endpoint                              |
+| `src/layouts/`    | The document shell shared by pages, and its head tags in `Seo`             |
+| `src/views/`      | Parts of a page, in a folder per page, like `main/`                        |
+| `src/components/` | Components used in several places, and general building blocks             |
+| `src/styles/`     | Global styles, and constants for modules of components                     |
+| `src/data/`       | Typed content used in several places: site details, social links, contacts |
+| `.storybook/`     | Storybook settings                                                         |
+| `public/`         | Only files which need a fixed URL, served as is. Moving one breaks links   |
+| `scripts/parity/` | Scripts comparing two builds                                               |
+| `tests/`          | Tests of the build                                                         |
 
 ### TypeScript Configs
 
@@ -304,7 +304,8 @@ Each part of the project gets only the globals which exist where it runs. `tscon
 | ----------------------- | ------------------------------------------------------- | -------------------------------------------- |
 | `tsconfig.browser.json` | `.script.ts` files in `src/`                            | Browser, only what the oldest supported have |
 | `tsconfig.app.json`     | The rest of `src/`, stories and `.storybook/preview.ts` | Browser                                      |
-| `tsconfig.node.json`    | Root configs, `.storybook/main.ts` and tests            | Node.js                                      |
+| `tsconfig.node.json`    | Root configs and `.storybook/main.ts`                   | Node.js                                      |
+| `tsconfig.test.json`    | `tests/`                                                | Node.js, and Vite, which loads the tests     |
 | `tsconfig.parity.json`  | `scripts/parity/`                                       | Both, because functions get passed to pages  |
 
 - A new TypeScript file outside of these places fails `npm run lint` with `was not found by the project service`. Add it to the config which matches where it runs.
@@ -315,6 +316,7 @@ Each part of the project gets only the globals which exist where it runs. `tscon
 - **Group by purpose** - A folder holds one feature or concept, and files belonging to one component sit next to it rather than in folders sorted by kind.
 - **Parts of a page live in its view** - A component starts in `src/views/<page>/`. It belongs to `src/components/` when it's used in several places, even on the same page, or when it's a general building block that knows nothing about the page, like `Icon`. Views are separate from `src/pages/`, because Astro turns files there into routes.
 - **A folder per component** - `Hero/Hero.tsx`, even while it's the only file there. Its story, styles, script and data go to the same folder. Import the file itself, there are no `index.ts` files.
+- **Images live next to the component** - Images which a component uses are in its folder, like `Works/images/`, and get imported with `?url`. A missing one fails the build, and a changed one gets a new URL. Only files which need a fixed URL go to `public/`: favicons, the manifest, `robots.txt`, images for social networks, and everything `/cdn-vampires/` uses.
 - **One named thing per file** - A file is named after the one thing it holds or the role it plays: `<Component>.tsx`, `<Component>.module.scss`, `<Component>.stories.tsx`, `<Component>.script.ts`, `<Component>.data.ts`. A lone helper, constant, or type doesn't get a file of its own.
 - **No file names which differ only in case** - `works.ts` next to `Works.tsx` breaks the build on macOS, where `./Works` finds `works.ts` first.
 - **Code lives with what it's about** - A helper, constant, or type that only one file uses stays in that file. Code several files share sits at the narrowest scope that holds them.
@@ -327,6 +329,8 @@ Each part of the project gets only the globals which exist where it runs. `tscon
 - **Keep `sass-embedded` on 1.x** while Vite's peer dependency requires it. 2.x fails to install.
 - **`astro.config.ts` registers React without its browser part**, to keep the React runtime out of the build. A `client:*` directive would silently render a broken component, and a test catches it.
 - **The dev server serves `/cdn-vampires/` only as `/cdn-vampires/index.html`** and answers 404 without the file name. The build and `npm run preview` are fine.
+- **Import images with `?url`**, like `./images/Zelenka-website.jpg?url`. It gives a plain URL both in Astro and in Storybook. Without the suffix, Astro gives an object with metadata instead, while Storybook still gives a URL. Type checks accept any path with `?url`, so only a build notices a wrong one.
+- **`Works/images/archived/` has works which aren't on the site.** They stay in the repository, but nothing may import them, and a test checks that they aren't published.
 - **`/sitemap.xml` is an endpoint**, because `@astrojs/sitemap` writes `sitemap-index.xml` instead, and the URL must not change.
 - **There are two TypeScript packages.** `typescript` is version 6, because typescript-eslint doesn't support newer ones. `@typescript/native` is version 7, which checks types, including `.astro` files, and generates prop tables in Storybook. Both have a `tsc` command, so don't run `npx tsc`, use `npm run check:types`. Once typescript-eslint supports TypeScript 7, keep only `typescript`.
 - **Type checks need `--runExternalCode`**, because TypeScript reads `.astro` files through a content mapper from `node_modules`. It's set up in `contentMappers` of `tsconfig.app.json`.

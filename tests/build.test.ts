@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { basename, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { type DefaultTreeAdapterTypes, parse } from 'parse5'
 import { describe, expect, it } from 'vitest'
@@ -8,39 +8,33 @@ import { describe, expect, it } from 'vitest'
 import { WORKS } from '../src/views/main/Works/Works.data.ts'
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url))
+const ARCHIVED_WORKS = fileURLToPath(
+  new URL('../src/views/main/Works/images/archived/', import.meta.url),
+)
 
 const FILES = [
   '.htaccess',
   '404.html',
+  '_astro/CatBase-website-prototype.[hash].jpg',
+  '_astro/Fasenergo-website-iteration.[hash].jpg',
+  '_astro/Mortal-Online-landing.[hash].jpg',
+  '_astro/PWR-Radar-prototype.[hash].jpg',
+  '_astro/PWR-Radar-website.[hash].jpg',
+  '_astro/TGS-website-mindmap.[hash].jpg',
+  '_astro/Zelenka-ideation.[hash].jpg',
+  '_astro/Zelenka-new-order.[hash].jpg',
+  '_astro/Zelenka-order-flow.[hash].jpg',
+  '_astro/Zelenka-order-process.[hash].jpg',
+  '_astro/Zelenka-raw-wireframes.[hash].jpg',
+  '_astro/Zelenka-website.[hash].jpg',
+  '_astro/Zelenka-wireframes.[hash].jpg',
+  '_astro/cFosSpeed-landing.[hash].jpg',
   '_astro/style.[hash].css',
   'android-chrome-192x192.png',
   'android-chrome-512x512.png',
   'apple-touch-icon.png',
   'assets/images/social/facebook.png',
   'assets/images/social/twitter.png',
-  'assets/images/works/CatBase-website-prototype.jpg',
-  'assets/images/works/Fasenergo-website-iteration.jpg',
-  'assets/images/works/Mortal-Online-landing.jpg',
-  'assets/images/works/PWR-Radar-prototype.jpg',
-  'assets/images/works/PWR-Radar-website.jpg',
-  'assets/images/works/TGS-website-mindmap.jpg',
-  'assets/images/works/Zelenka-ideation.jpg',
-  'assets/images/works/Zelenka-new-order.jpg',
-  'assets/images/works/Zelenka-order-flow.jpg',
-  'assets/images/works/Zelenka-order-process.jpg',
-  'assets/images/works/Zelenka-raw-wireframes.jpg',
-  'assets/images/works/Zelenka-website.jpg',
-  'assets/images/works/Zelenka-wireframes.jpg',
-  'assets/images/works/archived/Bilbuch-website-mindmap.jpg',
-  'assets/images/works/archived/Fasenergo-website.jpg',
-  'assets/images/works/archived/PIB-ISTU-website.jpg',
-  'assets/images/works/archived/PW-website-UX-sketch.jpg',
-  'assets/images/works/archived/PWR-Radar-landing.jpg',
-  'assets/images/works/archived/PWRawen-website-mockup.jpg',
-  'assets/images/works/archived/TGS-website-prototype.jpg',
-  'assets/images/works/archived/TGS-website.jpg',
-  'assets/images/works/archived/cFosSpeed-data-structure-research.jpg',
-  'assets/images/works/cFosSpeed-landing.jpg',
   'browserconfig.xml',
   'cdn-vampires/index.html',
   'favicon-16x16.png',
@@ -72,7 +66,11 @@ const PAGES = [
       'https://twitter.com/ArmorDarks',
       'https://github.com/ArmorDarks',
     ],
-    images: WORKS.map(({ image, title }) => [image, title]),
+    // Vitest imports images by their paths in `src/`, only the build has the final URLs
+    images: WORKS.map(({ image, title }) => [
+      `/_astro/${basename(image, '.jpg')}.[hash].jpg`,
+      title,
+    ]),
     /** Unique parts of code of every script, in the order in which they run */
     scripts: ['pointerover'],
   },
@@ -99,6 +97,12 @@ const listFiles = () =>
     .filter((entry) => !entry.isDirectory())
     .map((entry) => relative(DIST, join(entry.parentPath, entry.name)))
 
+const maskHash = (path: string) =>
+  path.replace(/(_astro\/[\w-]+)\.[\w-]+\./, '$1.[hash].')
+
+const hashFile = (path: string) =>
+  createHash('sha256').update(readFileSync(path)).digest('hex')
+
 const listElements = (node: DefaultTreeAdapterTypes.ParentNode): Element[] =>
   node.childNodes.flatMap((child) =>
     'tagName' in child ? [child, ...listElements(child)] : [],
@@ -124,21 +128,27 @@ const getText = (node: DefaultTreeAdapterTypes.ParentNode): string =>
 
 describe('build output', () => {
   it('has exactly the expected files', () => {
-    const files = listFiles().map((path) =>
-      path.replace(/^(_astro\/\w+)\.[\w-]+\./, '$1.[hash].'),
-    )
-
-    expect(files.toSorted()).toEqual(FILES.toSorted())
+    expect(listFiles().map(maskHash).toSorted()).toEqual(FILES.toSorted())
   })
 
   it('keeps the standalone /cdn-vampires/ page byte-identical', () => {
-    const hash = createHash('sha256')
-      .update(readBuilt('cdn-vampires/index.html'))
-      .digest('hex')
-
-    expect(hash).toBe(
+    expect(hashFile(`${DIST}cdn-vampires/index.html`)).toBe(
       'aae62dadd3bccfa7b5306226ead2d9624da44b9e8e7c3b388a624317ebbf9b1d',
     )
+  })
+
+  it('does not publish archived works', () => {
+    const archived = readdirSync(ARCHIVED_WORKS, {
+      recursive: true,
+      encoding: 'utf8',
+    }).filter((path) => /\.(avif|gif|jpe?g|png|svg|webp)$/i.test(path))
+    const published = new Set(listFiles().map((path) => hashFile(DIST + path)))
+
+    expect(archived).not.toEqual([])
+    // By content, because a published file could have any name
+    expect(
+      archived.filter((path) => published.has(hashFile(ARCHIVED_WORKS + path))),
+    ).toEqual([])
   })
 
   it('has CSS which old browsers support', () => {
@@ -264,7 +274,7 @@ describe.each(PAGES)(
           .flatMap(listElements)
           .filter(({ tagName }) => tagName === 'img')
           .map((image) => [
-            getAttribute(image, 'src'),
+            maskHash(getAttribute(image, 'src') ?? ''),
             getAttribute(image, 'alt'),
           ]),
       ).toEqual(images)
