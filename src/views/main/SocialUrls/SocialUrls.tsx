@@ -2,6 +2,7 @@ import { Fragment } from 'react'
 
 import { SOCIAL } from '../../../data/site'
 import { Icon } from '../../../components/Icon/Icon'
+import styles from './SocialUrls.module.scss'
 
 const ITEMS = [
   { label: 'LinkedIn', icon: 'linkedin', url: SOCIAL.linkedin.url },
@@ -10,12 +11,12 @@ const ITEMS = [
 ] as const
 
 export const SocialUrls = () => (
-  <ul className="g-list0 h-childs-displace- h-text--em+--">
+  <ul className={styles.root}>
     {ITEMS.map(({ label, icon, url }) => (
       <Fragment key={icon}>
-        <li className="Icon--left h-inline-block">
+        <li className={styles.item}>
           <a
-            className="h-opacity--30 h-opacity--100:h"
+            className={styles.link}
             href={url}
             aria-label={label}
             target="_blank"

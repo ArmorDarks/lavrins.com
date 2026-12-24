@@ -1,0 +1,26 @@
+@use '../../../styles/tokens' as *;
+
+.root {
+  margin-bottom: 0;
+  margin-left: $space * -0.5; // Aligns the first icon, whose item has the same padding
+  padding-left: 0;
+  list-style: none;
+
+  font-size: 1.5em;
+  line-height: calc(1.7 / 1.5); // Lines stay as tall as in the base text
+}
+
+.item {
+  display: inline-block;
+  margin-right: 0.36em;
+  padding-left: $space * 0.5;
+}
+
+.link {
+  opacity: 0.3;
+
+  &:hover,
+  &:focus {
+    opacity: 1;
+  }
+}
