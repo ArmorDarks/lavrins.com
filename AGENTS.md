@@ -24,11 +24,8 @@ npm run check:types      # Type check all parts of the project, including .astro
 npm run lint             # ESLint and Stylelint. lint:scripts and lint:styles run one of them
 npm run format           # Fix what linters can fix, then format everything. Ignores errors left for you, lint shows them
 npm run format:check     # Only check formatting
-npm test                 # Type check, build, then run Vitest on the build, except for the email test
-npm run test:email       # The email link by mouse, touch, keyboard and in print, on the existing dist/
+npm test                 # Type check, build, then run Vitest on the build
 npx vitest run           # All tests, on the existing dist/
-
-npx playwright install chromium # Once, for the email test
 ```
 
 If a script in `package.json` does the job, prefer it to the tool behind it.
@@ -230,7 +227,7 @@ The same format as of commits, always with a scope: `feat(sitemap): add modifica
 
 ### PR Process
 
-1. Run `npm run lint`, `npm run format:check`, `npm test` and `npm run test:email`. If components or `.storybook/` changed, run `npm run build-storybook` too
+1. Run `npm run lint`, `npm run format:check` and `npm test`. If components or `.storybook/` changed, run `npm run build-storybook` too
 2. Open a PR against `master`, or against the branch below it in a stack, and assign it to whoever asked for the work. Request a review only when asked to. CI runs on every PR, but deploys only after a push to `master`, or when somebody runs it there by hand
 3. Merge only when the owner asks for it and can check the site right after. Merge stacked PRs in order, one at a time, checking production in between. Merging a PR of a GitHub stack also merges every PR below it
 4. To roll back, revert the merge commit on `master`, which deploys the previous state
@@ -304,7 +301,7 @@ A PR which makes a passage of `README.md` or this file wrong also corrects it. A
 
 - **Keep Astro's default `compressHTML: 'jsx'`.** With `true`, in `.astro` files whitespace in the source becomes whitespace between inline elements, so merely reformatting a file moves pixels.
 - **The oldest supported browsers are Chrome 80, Edge 80, Firefox 78 and Safari 14**, set in `astro.config.ts` for both CSS and JavaScript. Only syntax gets converted: an API which is newer than these browsers, like `replaceAll`, breaks the whole script there. Type checks catch it in `.script.ts` files.
-- **The email link has a wrong address until `Email.script.ts` runs.** Every page with the `Email` component has to load it. Run `npm run test:email` after changing either of them.
+- **The email link has a wrong address until `Email.script.ts` runs.** Every page with the `Email` component has to load it. No test opens the link, so try it in a browser after changing either of them.
 - **Keep `sass-embedded` on 1.x** while Vite's peer dependency requires it. 2.x fails to install.
 - **`astro.config.ts` registers React without its browser part**, to keep the React runtime out of the build. A `client:*` directive would silently render a broken component, and a test catches it.
 - **The dev server serves `/cdn-vampires/` only as `/cdn-vampires/index.html`** and answers 404 without the file name. The build and `npm run preview` are fine.
