@@ -1,5 +1,5 @@
 {
-  // Config files. They run in Node.js only
+  // Config files and scripts of CI. They run in Node.js only
   "extends": "astro/tsconfigs/strictest",
   "compilerOptions": {
     "tsBuildInfoFile": "node_modules/.cache/tsc/node.tsbuildinfo",
@@ -13,5 +13,5 @@
     // Not in `tsconfig.app.json`, where `styles.root` of SCSS modules is such an access
     "noPropertyAccessFromIndexSignature": true
   },
-  "include": ["*.config.ts", ".storybook/main.ts"]
+  "include": ["*.config.ts", ".storybook/main.ts", ".github/scripts/*.ts"]
 }

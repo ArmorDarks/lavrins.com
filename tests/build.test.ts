@@ -88,8 +88,7 @@ describe('build output', () => {
     expect(FIXED_FILES.filter((path) => !files.includes(path))).toEqual([])
   })
 
-  it('has no hidden files, because CI does not deploy them', () => {
-    // The only exception, see `AGENTS.md`
+  it('has no hidden files except .htaccess, because CI deploys them too', () => {
     expect(files.filter((path) => /(?:^|\/)\./.test(path))).toEqual([
       '.htaccess',
     ])
