@@ -6,7 +6,7 @@ ErrorDocument 404 /404.html
 # Always to `https://`: Cloudflare may connect to this server without HTTPS, so the scheme seen here can be wrong
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteCond %{HTTP_HOST} ^www\.lavrins\.com [NC]
+  RewriteCond %{HTTP_HOST} ^www\.lavrins\.com(:[0-9]+)?$ [NC]
   RewriteRule ^ https://lavrins.com%{REQUEST_URI} [R=301,L]
 </IfModule>
 
