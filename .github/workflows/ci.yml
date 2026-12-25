@@ -22,10 +22,6 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Run tests
         run: npm test
-      - name: Install browser
-        run: npx playwright install --only-shell chromium
-      - name: Test email link
-        run: npm run test:email
       # The same build which the steps above made and tested. It gets deployed
       - uses: actions/upload-artifact@v7
         with:

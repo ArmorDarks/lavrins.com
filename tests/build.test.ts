@@ -1,17 +1,18 @@
 import { createHash } from 'node:crypto'
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DOMParser, onErrorStopParsing } from '@xmldom/xmldom'
 import { type DefaultTreeAdapterTypes, parse } from 'parse5'
 import { describe, expect, it } from 'vitest'
 
-import { builtPages, DIST } from './dist.ts'
 import { SOCIAL } from '../src/data/site.ts'
 import { EMAIL_SALT } from '../src/views/home/Email/Email.script.ts'
 import { WORKS } from '../src/views/home/Works/Works.data.ts'
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url))
+/** The finished build. Tests don't make it themselves, so that CI deploys exactly what it tested */
+const DIST = `${ROOT}dist/`
 const ARCHIVED_WORKS = `${ROOT}src/views/home/Works/images/archived/`
 const ORIGIN = 'https://lavrins.com'
 const STANDALONE_PAGE = 'cdn-vampires/index.html'
@@ -41,13 +42,21 @@ const FIXED_FILES = [
 
 type Element = DefaultTreeAdapterTypes.Element
 
+if (!existsSync(`${DIST}index.html`))
+  throw new Error('There is no build in dist/. Run `npm run build` first')
+
 const files = readdirSync(DIST, { recursive: true, withFileTypes: true })
   .filter((entry) => !entry.isDirectory())
   .map((entry) => relative(DIST, join(entry.parentPath, entry.name)))
 
-const pages = builtPages
-  .filter(({ file }) => file !== STANDALONE_PAGE)
-  .map((page) => ({ ...page, url: new URL(page.path, ORIGIN).href }))
+/** Every page of the site: its file, like `about/index.html`, and its path in the URL, like `/about/` */
+const pages = files
+  .filter((file) => file.endsWith('.html') && file !== STANDALONE_PAGE)
+  .map((file) => {
+    const path = `/${file.replace(/(^|\/)index\.html$/, '$1')}`
+
+    return { file, path, url: new URL(path, ORIGIN).href }
+  })
 
 const readBuilt = (path: string) => readFileSync(DIST + path, 'utf8')
 

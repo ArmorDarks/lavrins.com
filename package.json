@@ -27,8 +27,7 @@
     "lint:styles": "stylelint \"**/*.{css,scss}\" \".storybook/**/*.{css,scss}\" --max-warnings 0",
     "format": "npm run lint:scripts -- --fix; npm run lint:styles -- --fix; prettier --write .",
     "format:check": "prettier --check .",
-    "test": "npm run check:types && npm run build && vitest run --exclude tests/email.test.ts",
-    "test:email": "vitest run tests/email.test.ts"
+    "test": "npm run check:types && npm run build && vitest run"
   },
   "dependencies": {
     "@astrojs/react": "7.1.11",
@@ -61,7 +60,6 @@
     "eslint-plugin-storybook": "11.1.0",
     "jiti": "2.7.0",
     "parse5": "8.1.1",
-    "playwright": "1.66.1",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
     "sass-embedded": "1.109.0",
