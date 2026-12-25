@@ -279,7 +279,7 @@ Each part of the project gets only the globals which exist where it runs. `tscon
 | ----------------------- | ------------------------------------------------------- | -------------------------------------------- |
 | `tsconfig.browser.json` | `.script.ts` files in `src/`                            | Browser, only what the oldest supported have |
 | `tsconfig.app.json`     | The rest of `src/`, stories and `.storybook/preview.ts` | Browser                                      |
-| `tsconfig.node.json`    | Root configs and `.storybook/main.ts`                   | Node.js                                      |
+| `tsconfig.node.json`    | Root configs, `.storybook/main.ts`, `.github/scripts/`  | Node.js                                      |
 | `tsconfig.test.json`    | `tests/`                                                | Both, and Vite, which loads the tests        |
 
 - A new TypeScript file outside of these places fails `npm run lint` with `was not found by the project service`. Add it to the config which matches where it runs.
@@ -313,5 +313,5 @@ A PR which makes a passage of `README.md` or this file wrong also corrects it. A
 - **`/sitemap.xml` is an endpoint**, because `@astrojs/sitemap` writes `sitemap-index.xml` instead, and the URL must not change.
 - **There are two TypeScript packages.** `typescript` is version 6, because typescript-eslint doesn't support newer ones. `@typescript/native` is version 7, which checks types, including `.astro` files, and generates prop tables in Storybook. Both have a `tsc` command, so don't run `npx tsc`, use `npm run check:types`. Once typescript-eslint supports TypeScript 7, keep only `typescript`.
 - **Type checks need `--runExternalCode`**, because TypeScript reads `.astro` files through a content mapper from `node_modules`. It's set up in `contentMappers` of `tsconfig.app.json`.
-- **`public/.htaccess` never reaches the server**: the CI artifact skips hidden files. Changing it changes nothing in production.
+- **`public/.htaccess` is only a part of the file on the server.** The deploy puts it there between its markers and keeps all other lines, which belong to the hosting. A rule outside of the markers, or a missing file, stops the deploy.
 - **Never add anything to the `build` artifact in CI** besides the site: its whole content gets deployed.

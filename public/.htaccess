@@ -1,3 +1,6 @@
+# BEGIN lavrins.com
+# Deploy replaces everything between these markers on the server, and only that
+
 ErrorDocument 404 /404.html
 
 # Always to `https://`: Cloudflare may connect to this server without HTTPS, so the scheme seen here can be wrong
@@ -18,3 +21,5 @@ ErrorDocument 404 /404.html
     Header set Cache-Control "public, max-age=31536000, immutable" env=HAS_HASH
   </IfModule>
 </IfModule>
+
+# END lavrins.com

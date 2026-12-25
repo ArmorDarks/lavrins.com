@@ -31,6 +31,8 @@ jobs:
         with:
           name: build
           path: dist
+          # For `.htaccess`
+          include-hidden-files: true
           if-no-files-found: error
 
   lint:
@@ -66,6 +68,11 @@ jobs:
       DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
       DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
     steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
       - name: Check deploy settings
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
@@ -114,13 +121,23 @@ jobs:
           done
           exit "${incomplete:-0}"
 
+      # `.htaccess` on the server has rules of the hosting too, so ours are merged into it first. The download is a
+      # filtered folder instead of the file itself, because then only a missing file isn't an error.
+      # `--links` keeps a symbolic link, which the script refuses. Logs are public, so never print the file.
+      #
       # `--checksum`, because every build has fresh timestamps, but most files don't change.
       # `--delay-updates` and `--delete-delay` keep the site consistent until the transfer is complete.
       # `P` filters protect server-managed files from `--delete`.
-      - name: Sync via rsync
+      - name: Merge .htaccess and sync via rsync
         env:
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
         run: |
+          ssh_command="ssh -p $DEPLOY_PORT -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
+          target="$DEPLOY_USER@$DEPLOY_HOST:${DEPLOY_PATH%/}/"
+
+          rsync --dirs --links --include='/.htaccess' --exclude='*' -e "$ssh_command" "$target" "$RUNNER_TEMP/server/"
+          node .github/scripts/merge-htaccess.ts "$RUNNER_TEMP/server/.htaccess" build/.htaccess
+
           rsync --recursive --links --checksum --compress \
             --delete-delay --delay-updates \
             --itemize-changes --human-readable --stats \
@@ -129,5 +146,5 @@ jobs:
             --filter='P /.htaccess' \
             --filter='P error_log' \
             ${DRY_RUN:+"$DRY_RUN"} \
-            -e "ssh -p $DEPLOY_PORT -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
-            build/ "$DEPLOY_USER@$DEPLOY_HOST:${DEPLOY_PATH%/}/"
+            -e "$ssh_command" \
+            build/ "$target"
