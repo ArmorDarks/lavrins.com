@@ -6,8 +6,7 @@ import { DOMParser, onErrorStopParsing } from '@xmldom/xmldom'
 import { type DefaultTreeAdapterTypes, parse } from 'parse5'
 import { describe, expect, it } from 'vitest'
 
-import { DIST } from './dist.ts'
-import { getPagePath, listPages } from '../scripts/parity/pages.ts'
+import { builtPages, DIST } from './dist.ts'
 import { SOCIAL } from '../src/data/site.ts'
 import { EMAIL_SALT } from '../src/views/home/Email/Email.script.ts'
 import { WORKS } from '../src/views/home/Works/Works.data.ts'
@@ -46,10 +45,9 @@ const files = readdirSync(DIST, { recursive: true, withFileTypes: true })
   .filter((entry) => !entry.isDirectory())
   .map((entry) => relative(DIST, join(entry.parentPath, entry.name)))
 
-const allPages = listPages(DIST).map((file) => ({
-  file,
-  path: getPagePath(file),
-  url: new URL(getPagePath(file), ORIGIN).href,
+const allPages = builtPages.map((page) => ({
+  ...page,
+  url: new URL(page.path, ORIGIN).href,
 }))
 const pages = allPages.filter(({ file }) => file !== STANDALONE_PAGE)
 

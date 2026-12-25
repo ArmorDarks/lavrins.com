@@ -23,8 +23,5 @@ dist
 storybook-static
 .astro
 
-## Results of scripts/parity
-.parity
-
 ## Files shared by coding agents. Linters skip everything listed here
 .context

@@ -1,9 +1,0 @@
-{
-  // Parity scripts. They run in Node.js, but pass functions to the browser, so they need types of both
-  "extends": "./tsconfig.node.json",
-  "compilerOptions": {
-    "tsBuildInfoFile": "node_modules/.cache/tsc/parity.tsbuildinfo",
-    "lib": ["ESNext", "DOM"]
-  },
-  "include": ["scripts/parity"]
-}
