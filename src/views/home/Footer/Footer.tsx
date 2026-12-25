@@ -6,7 +6,7 @@ import styles from './Footer.module.scss'
 export const Footer = () => (
   <Section as="footer" minHeight="100vh" className={styles.root}>
     <p>
-      <Email user="hello" domain="lavrins.com" isLarge />
+      <Email user="hello" domain="lavrins.com" />
     </p>
     <SocialLinks />
   </Section>

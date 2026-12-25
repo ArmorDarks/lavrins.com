@@ -4,7 +4,7 @@ What coding agents need to know before they change this repository.
 
 ## Project Overview
 
-Source of https://lavrins.com, a personal website. It's a static site built with Astro, React, TypeScript and Sass: a main page, a 404 page and one standalone page. There is no backend. React only renders HTML at build time and never reaches the browser. The site doesn't use MobX or any other state library, because it has no state.
+Source of https://lavrins.com, a personal website. It's a static site built with Astro, React, TypeScript and Sass: a main page, a 404 page and one standalone page. There is no backend. React only renders HTML at build time and never reaches the browser. The site doesn't use a state library, because it has no state.
 
 - **This repository is public.** Never put private or work-related information into code, docs, commits or PR text.
 - **Merging to `master` deploys to production.** There is no staging, so everything has to be verified before the merge.
@@ -56,7 +56,6 @@ The same thing has the same name in data, props and CSS classes. Type checks don
 - Leave something untyped, or typed as `any`, without a good reason
 - Put secrets or `.env` files into commits
 - Push to `master`. All changes go through a PR
-- Edit `public/cdn-vampires/index.html`. It's a self-contained page that is served verbatim, and a test checks its hash
 - Put the plain email address into static HTML, where spam bots collect it
 - Stage changes of `AGENTS.md`, or commit them, when nobody asked for that
 
@@ -170,8 +169,8 @@ The same thing has the same name in data, props and CSS classes. Type checks don
 - `src/styles/` has only what the whole site shares: `global.scss` with styles of elements and of the page itself, and `_tokens.scss` with constants for modules. Classes belong to modules.
 - A drawing which never changes is an `.svg` file in the folder of its component, so that image editors can open it. Don't write its markup or paths into `.tsx` files, however small it is. `Icon.tsx` shows how to import it. For a color which follows the text, use `currentColor` in the file.
 - Lines of larger text take whole lines of the base text. Get their `line-height` from `get-line-height()` in `_tokens.scss` instead of writing a number. Longer text can use `$lineHeight` instead, which is more comfortable to read.
-- **`.root` is the class of the top element** of a component, whatever the element is, like `<a>` of `Button`. Elements inside are named by their role, and variants are separate classes added to `.root`. A top element without styles of its own gets no `.root`, like in `Hero`, and neither does one which only a variant styles, like in `Email`.
-- **`cva` for named variants, `clsx` to combine classes** - When a prop chooses one of several named variants, map their names to classes with `cva`, like in `Button`. A variant without a class of its own is `null` there. `clsx` combines classes, like in `Section`. A single class which is only on or off can be a plain ternary, like in `Email`. Don't build variants from CSS custom properties, because then the class which uses them doesn't show its final values. The type of the prop and its default value stay in the component, where Storybook takes them from for the docs.
+- **`.root` is the class of the top element** of a component, whatever the element is, like `<a>` of `Button`. Elements inside are named by their role, and variants are separate classes added to `.root`. A top element without styles of its own gets no `.root`, like in `Hero`, and neither does one which only a variant styles.
+- **`cva` for named variants, `clsx` to combine classes** - When a prop chooses one of several named variants, map their names to classes with `cva`, like in `Button`. A variant without a class of its own is `null` there. `clsx` combines classes, like in `Section`. A single class which is only on or off can be a plain ternary. Don't build variants from CSS custom properties, because then the class which uses them doesn't show its final values. The type of the prop and its default value stay in the component, where Storybook takes them from for the docs.
 - **Order of modules isn't guaranteed**, and neither is their order with `global.scss`, so nothing can rely on it:
 
   - A variant is a property of the component. Its class is in the component's own module, after the class it overrides, like `variant` of `Button`.
@@ -315,4 +314,4 @@ A PR which makes a passage of `README.md` or this file wrong also corrects it. A
 - **There are two TypeScript packages.** `typescript` is version 6, because typescript-eslint doesn't support newer ones. `@typescript/native` is version 7, which checks types, including `.astro` files, and generates prop tables in Storybook. Both have a `tsc` command, so don't run `npx tsc`, use `npm run check:types`. Once typescript-eslint supports TypeScript 7, keep only `typescript`.
 - **Type checks need `--runExternalCode`**, because TypeScript reads `.astro` files through a content mapper from `node_modules`. It's set up in `contentMappers` of `tsconfig.app.json`.
 - **`public/.htaccess` never reaches the server**: the CI artifact skips hidden files. Changing it changes nothing in production.
-- **Never add anything to the `build` artifact in CI** besides the site: its whole content gets deployed. Storybook has its own artifact.
+- **Never add anything to the `build` artifact in CI** besides the site: its whole content gets deployed.
