@@ -1,7 +1,13 @@
 # BEGIN lavrins.com
 # Deploy replaces everything between these markers on the server, and only that
 
-ErrorDocument 404 /404.html
+# Plain `ErrorDocument` doesn't work on the server, because something there overrides it. `<If>` applies after all other
+# sections. Apache before 2.4 has neither `<If>` nor this module, so it skips the rule instead of failing
+<IfModule mod_authz_core.c>
+  <If "true">
+    ErrorDocument 404 /404.html
+  </If>
+</IfModule>
 
 # Always to `https://`: Cloudflare may connect to this server without HTTPS, so the scheme seen here can be wrong
 <IfModule mod_rewrite.c>
