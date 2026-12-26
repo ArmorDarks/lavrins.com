@@ -25,3 +25,6 @@ storybook-static
 
 ## Files shared by coding agents. Linters skip everything listed here
 .context
+
+## Personal settings of coding agents
+.claude/settings.local.json
