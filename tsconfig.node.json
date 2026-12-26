@@ -13,5 +13,10 @@
     // Not in `tsconfig.app.json`, where `styles.root` of SCSS modules is such an access
     "noPropertyAccessFromIndexSignature": true
   },
-  "include": ["*.config.ts", ".storybook/main.ts", ".github/scripts/*.ts"]
+  "include": [
+    "*.config.ts",
+    ".storybook/main.ts",
+    ".github/scripts/*.ts",
+    ".agents/hooks/*.mts"
+  ]
 }

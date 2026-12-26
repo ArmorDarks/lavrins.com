@@ -1,0 +1,15 @@
+{
+  "format-file": {
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./hooks/format-file-antigravity.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
